@@ -125,7 +125,11 @@ jobs:
           # The committed, same-checkout directory is the small private
           # project source capsule. It contains no production data, keys or tokens.
           cp -a -- "$src/stage/." "$work/stage/"
-          printf '%s  %s\n' '8644ab9d005652ff13757ca7be8060d82cb8843032fabeb54aa5b01e7fc27849' "$src/tools/j1-firefox-assemble-renderer-fragments.py" |
+          # cp -a copies the checkout directory mode onto the destination.
+          [[ -d "$work/stage" && ! -L "$work/stage" ]] &&
+            /usr/bin/chmod 0700 -- "$work/stage" ||
+              { echo BLOCKED_BEFORE_SEND:RENDERER_STAGE_MODE_UNAVAILABLE; exit 2; }
+          printf '%s  %s\n' 'bc52316dc815279755b85d40d2f7872cf649e58d2cfe74a45419a460d8f02fa3' "$src/tools/j1-firefox-assemble-renderer-fragments.py" |
             sha256sum --strict -c >/dev/null || { echo BLOCKED_BEFORE_SEND:RENDERER_REASSEMBLER_CHANGED; exit 2; }
           /usr/bin/python3 -IB "$src/tools/j1-firefox-assemble-renderer-fragments.py" --inputs "$src/inputs" \
              --out "$work/stage/JARVIS-J1-firefox-ack-renderer-dev.tar.gz"

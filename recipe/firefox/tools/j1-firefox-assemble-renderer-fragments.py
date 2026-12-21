@@ -130,6 +130,23 @@ if __name__=="__main__":
     a=parser.parse_args()
     try:
         write_once(a.out,restore_exact(a.inputs))
-    except (OSError,ValueError,TypeError,KeyError):
-        raise SystemExit("BLOCKED_BEFORE_SEND:RENDERER_FRAGMENT_INTEGRITY") from None
+    except Refused as error:
+        # Only fixed guard names from this implementation. Never echo paths,
+        # file contents, digests from failed inputs, or OS exception text.
+        allowed=('RENDERER_INPUT_TYPE_OR_SIZE', 'RENDERER_INPUT_SHA_OR_CHANGE', 'RENDERER_INPUT_PATH', 'RENDERER_INPUT_DIRECTORY', 'RENDERER_MANIFEST_SCHEMA', 'RENDERER_FRAGMENT_COUNT', 'RENDERER_FRAGMENT_FILE_SET', 'RENDERER_FRAGMENT_METADATA', 'RENDERER_FRAGMENT_DIRECTORY_CHANGED', 'RENDERER_AGGREGATE_NOT_EXACT', 'RENDERER_STAGE_FILENAME', 'RENDERER_STAGE_NOT_PRIVATE')
+        reason=error.args[0] if len(error.args)==1 and error.args[0] in allowed else "GUARD_REFUSED"
+    except FileExistsError:
+        reason="OUTPUT_EXISTS"
+    except FileNotFoundError:
+        reason="REQUIRED_PATH_MISSING"
+    except PermissionError:
+        reason="FILESYSTEM_PERMISSION"
+    except OSError:
+        reason="FILESYSTEM_REFUSED"
+    except (ValueError,TypeError,KeyError):
+        reason="INVALID_DATA"
+    else:
+        reason=None
+    if reason is not None:
+        raise SystemExit("BLOCKED_BEFORE_SEND:RENDERER_FRAGMENT_INTEGRITY:"+reason) from None
     print("EXACT_RENDERER_FRAGMENTS_RESTORED_NO_SEND")
