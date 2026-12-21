@@ -29,19 +29,20 @@ class Pipes:
         r, w = map(moved,os.pipe2(os.O_CLOEXEC))
         rr, ww = map(moved,os.pipe2(os.O_CLOEXEC))
         null = moved(os.open("/dev/null",os.O_RDWR | os.O_CLOEXEC))
+        err = moved(os.open(work/'browser.stderr',os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,0o600))
         self.w, self.r, self.buf, self.seq = w, rr, bytearray(), 0
         try:
             self.pid = os.posix_spawn(
                 executable, [str(executable),"--remote-debugging-pipe",
                              "--user-data-dir=" + str(work/"profile"),"about:blank"],
                 G["child_env"](work),
-                file_actions=[(os.POSIX_SPAWN_DUP2,null,k) for k in (0,1,2)] +
+                file_actions=[(os.POSIX_SPAWN_DUP2,null,k) for k in (0,1)] + [(os.POSIX_SPAWN_DUP2,err,2)] +
                     [(os.POSIX_SPAWN_DUP2,r,3),(os.POSIX_SPAWN_DUP2,ww,4)])
         except BaseException:
             os.close(w); os.close(rr)
             raise
         finally:
-            for fd in (r,ww,null):
+            for fd in (r,ww,null,err):
                 os.close(fd)
 
     def rpc(self, method, params=None, session=None, *, seconds=4):
@@ -108,7 +109,13 @@ def smoke():
         need(res["result"].get("value")==["about:blank",92],"CHROMIUM_RENDERER_NOT_LOCAL")
         G["prove_browser_proc"](cg,exe,child.pid)
     finally:
-        rc=child.close()
+        try:
+            rc=child.close()
+        finally:
+            with (work/"browser.stderr").open("rb") as log:
+                for line in log.read(4096).decode("utf-8","replace").splitlines()[:20]:
+                    safe = "".join(c if c.isprintable() else "?" for c in line)[:300]
+                    print("CHROMIUM_DIAGNOSTIC: "+safe,file=sys.stderr)
     need(rc==0 and G["cg_pids"](cg)=={os.getpid()} and
          G["prove_worker_boundary"](outer_net,outer_mnt)==cg,"OCI_CHROMIUM_NOT_QUIESCENT")
     print(json.dumps({"status":"OCI_ARM64_CHROMIUM_LOOPBACK_SANDBOX_OK_NO_APP_NO_SEND",
