@@ -1,13 +1,13 @@
 # Build only in the explicitly admitted disposable ARM64 preparation VM.
 FROM docker.io/library/ubuntu@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563
 WORKDIR /kit
-# Apt authenticates the timestamped Canonical snapshot. No apt/download in runtime.
+# Apt authenticates the configured Canonical Noble archives; capture package versions. No apt/download in runtime.
 RUN set -eu; \
     test "$(dpkg --print-architecture)" = arm64; \
     printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d; \
     chmod 0755 /usr/sbin/policy-rc.d; \
-    apt-get -S 20261221T000000Z update; \
-    DEBIAN_FRONTEND=noninteractive apt-get -S 20261221T000000Z install -y --no-install-recommends \
+    apt-get -o APT::Update::Error-Mode=any update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       ca-certificates openssl python3 \
       libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
       libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 \
