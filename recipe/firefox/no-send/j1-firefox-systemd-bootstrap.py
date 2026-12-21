@@ -416,7 +416,7 @@ def main():
                 os.close(fd)
         if os.path.lexists(runtime):
             cleanup_errors.append("runtime")
-        if not cleanup_errors:
+        if not cleanup_errors and not manager_mutation_in_flight:
             # Do not let teardown touch a different path after the join.
             named_control=control.lstat()
             need(stat.S_ISDIR(named_control.st_mode) and

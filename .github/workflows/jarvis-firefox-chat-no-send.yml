@@ -61,7 +61,7 @@ jobs:
              "${ImageVersion-}" == '20261213.212.1' ]] ||
             { echo BLOCKED_BEFORE_SEND:UNAPPROVED_PRIVATE_JOB; exit 2; }
           own_pin='a1683b0e43a38eaa1ae022a19f4533b75c22805e3d7f85d9c4fc3bf5b755e91f'
-          BOOTSTRAP_PIN='556459d8a5075e45da89bf40969be4d6230cb5f27f0f599f0b9da792f86539c2'
+          BOOTSTRAP_PIN='d918f919f3999fec7ab2c7839d47e0580153d004db7b4ef03a6a33eaf78d3e6c'
           PAYLOAD_PIN='997531a53f0f817bc54b6b477120ff12ac10dfdc5d30708015a8ca30cd5be7d6'
           config_pin='c129a0844bc90999c53a63f24065b732b587d240c8b14c1bc90fe59e7bcf685f'
           prep_pin='772f55f314f0e4f2a8a94e79fd4320ae7e01608faaa56aab7442290652013802'
@@ -133,7 +133,7 @@ jobs:
           # Override only these independently approved diagnostic source files in work/stage.
           printf '%s  %s\n' '997531a53f0f817bc54b6b477120ff12ac10dfdc5d30708015a8ca30cd5be7d6' "$no_send/j1-firefox-payload.py" | /usr/bin/sha256sum --strict -c >/dev/null
           /usr/bin/install -m 0600 -- "$no_send/j1-firefox-payload.py" "$work/stage/j1-firefox-payload.py"
-          printf '%s  %s\n' '556459d8a5075e45da89bf40969be4d6230cb5f27f0f599f0b9da792f86539c2' "$no_send/j1-firefox-systemd-bootstrap.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          printf '%s  %s\n' 'd918f919f3999fec7ab2c7839d47e0580153d004db7b4ef03a6a33eaf78d3e6c' "$no_send/j1-firefox-systemd-bootstrap.py" | /usr/bin/sha256sum --strict -c >/dev/null
           /usr/bin/install -m 0600 -- "$no_send/j1-firefox-systemd-bootstrap.py" "$work/stage/j1-firefox-systemd-bootstrap.py"
           printf '%s  %s\n' '7bbf4d4c52484ec161478fe265e07de3b0a82fbb7de6d676d35e08f52920da51' "$no_send/j1_recipe_launch.py" | /usr/bin/sha256sum --strict -c >/dev/null
           /usr/bin/install -m 0600 -- "$no_send/j1_recipe_launch.py" "$work/stage/j1_recipe_launch.py"
