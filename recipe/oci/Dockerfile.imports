@@ -1,0 +1,13 @@
+FROM docker.io/library/ubuntu@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563
+WORKDIR /kit
+RUN set -eu; test "$(dpkg --print-architecture)" = arm64; \
+    printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d; chmod 0755 /usr/sbin/policy-rc.d; \
+    apt-get -o APT::Update::Error-Mode=any update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates openssl python3; \
+    test "$(stat -c '%u' /usr/bin/openssl)" = 0; rm -f /usr/sbin/policy-rc.d; rm -rf /var/lib/apt/lists/*
+COPY --chown=0:0 --chmod=0444 oci_python_imports_only.py /kit/oci_preflight.py
+COPY --chown=0:0 --chmod=0444 pins.json /kit/pins.json
+COPY --chown=0:0 downloads/ /kit/downloads/
+RUN --network=none set -eu; chmod 0555 /kit/downloads; find /kit/downloads -maxdepth 1 -type f -exec chmod 0444 {} +
+USER 20001:20001
+ENTRYPOINT ["/usr/bin/python3","-IB","/kit/oci_preflight.py","verify","--manifest","/kit/pins.json","--manifest-pin","573f2930eeb7055c604588e11225be9db30b3b596b8369dbf4c83d8e20c5d5df","--downloads","/kit/downloads","--stage","/work/preflight"]
