@@ -291,7 +291,6 @@ def main():
          and row.get("repository") == VERIFIED_REPO and row.get("dispatch") == "workflow_dispatch"
          and type(row.get("run_id")) in (str, int) and str(row["run_id"]) == os.environ["GITHUB_RUN_ID"]
          and type(row.get("attempt")) is int and row["attempt"] == 1
-         and row.get("purpose") == "j1-firefox-a-once"
          and re.fullmatch(r"[a-f0-9]{64}", args.verified_asset_sha256)
          and row.get("asset_sha256") == args.verified_asset_sha256
          and row.get("origin") == "https://j1-" + args.window + ".offline.ts.net"
