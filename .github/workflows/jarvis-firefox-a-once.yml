@@ -59,11 +59,15 @@ jobs:
              "$APPROVED_COMMIT" =~ ^[a-f0-9]{40}$ && "$APPROVED_COMMIT" == "$GITHUB_SHA" &&
              "${ImageVersion-}" == '20261213.212.1' ]] ||
             { echo BLOCKED_BEFORE_SEND:UNAPPROVED_PRIVATE_JOB; exit 2; }
-          own_pin='143fdc902cf48f2b560b9bec5b7fb6a4e264001cca03ba9cb51485a6c86c9a0f'
+          own_pin='74cc3c7df329e8256195fb40d6972b96f0104f931b87b7d39cbaf9c6a79ffb8a'
           BOOTSTRAP_PIN='a9a9ec03df45522395d97fcb1ea239bf33bf9f7cfea5248f1a4f2c82108f03fe'
-          PAYLOAD_PIN='fb89182b765277e44bceb420bf623481881bc7974e96e2c8bb9321819ba5f971'
-          config_pin='feeba75e47da60f6c517941ef822d50dc40bcc75149e4b86388029f537fea067'
+          PAYLOAD_PIN='83e4579297d514fac87fff006f8e09620408dbbe564f83ffcff1d3d49fa8de6a'
+          config_pin='c129a0844bc90999c53a63f24065b732b587d240c8b14c1bc90fe59e7bcf685f'
+          prep_pin='7b3779a7eb964f794674da29eaffd3ee7f33ea29119e54698ebcc8a23b8a99f5'
+          pack_pin='c41422e33427013b72ebf1244634b3e830fa9903b04d47752f65e29c7f38b7df'
           printf '%s  %s\n' "$own_pin" "$root_source" \
+             "$prep_pin" "$src/tools/j1-firefox-prepare-public-deps.py" \
+             "$pack_pin" "$src/tools/j1-firefox-pack-private-stage.py" \
              "$config_pin" "$src/stage/payload-config.json" \
              "$BOOTSTRAP_PIN" "$src/stage/j1-firefox-systemd-bootstrap.py" \
              "$PAYLOAD_PIN" "$src/stage/j1-firefox-payload.py" |
@@ -81,23 +85,42 @@ jobs:
           }
           trap cleanup EXIT
           unset GITHUB_TOKEN RECIPE_PRIVATE_READ_TOKEN JARVIS_RELEASE_READ_TOKEN
-          # Tool identity is compared with independently reviewed distro pins;
-          # no apt install, sandbox downgrade or arbitrary binary fallback.
-          for tool in /usr/lib/firefox/firefox /usr/local/share/gecko_driver/geckodriver /usr/bin/certutil; do
-            [[ -f "$tool" && -x "$tool" && "$(readlink -f "$tool")" == "$tool" ]] ||
-              { echo BLOCKED_BEFORE_SEND:APPROVED_OS_TOOL_MISSING; exit 2; }
+          # Preserve the stock Firefox AppArmor path and the stock NSS tool.
+          # GeckoDriver is instead the one vendor-pinned ELF sealed by root;
+          # no file from /usr/local/share/gecko_driver is opened or executed.
+          refuse_system_tool() {
+            printf 'BLOCKED_BEFORE_SEND:%s:%s:%s\n' "$1" "$2" "$3"
+            exit 2
+          }
+          trusted_system_tool() {
+            local label="$1" tool="$2" pin="$3" parent owner mode level=0
+            [[ -f "$tool" && -x "$tool" ]] ||
+              refuse_system_tool "$label" TOOL_MISSING_OR_NOT_EXECUTABLE 0
             parent="$tool"
             while :; do
-              [[ "$(stat -Lc '%u' "$parent")" == 0 && ! -w "$parent" && ! -L "$parent" ]] ||
-                { echo BLOCKED_BEFORE_SEND:UNTRUSTED_OS_TOOL_PATH; exit 2; }
+              [[ ! -L "$parent" ]] ||
+                refuse_system_tool "$label" PATH_SYMLINK "$level"
+              owner="$(/usr/bin/stat -Lc '%u' -- "$parent")" ||
+                refuse_system_tool "$label" PATH_UNREADABLE "$level"
+              [[ "$owner" == 0 ]] ||
+                refuse_system_tool "$label" PATH_OWNER_NOT_ROOT "$level"
+              mode="$(/usr/bin/stat -Lc '%a' -- "$parent")" ||
+                refuse_system_tool "$label" PATH_MODE_UNKNOWN "$level"
+              [[ "$mode" =~ ^[0-7]{3,4}$ ]] ||
+                refuse_system_tool "$label" PATH_MODE_UNKNOWN "$level"
+              [[ ! -w "$parent" ]] && (( (8#$mode & 8#022) == 0 )) ||
+                refuse_system_tool "$label" PATH_WRITABLE "$level"
               [[ "$parent" == / ]] && break
-              parent="$(dirname -- "$parent")"
+              parent="$(/usr/bin/dirname -- "$parent")"
+              level=$((level+1))
             done
-          done
-          printf '%s  %s\n' '1669a42ceedc4bb93dd030cbac17fa58ca22ac028b998f5ab53382120882c73f' '/usr/lib/firefox/firefox' \
-             'aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee' '/usr/local/share/gecko_driver/geckodriver' \
-             'b4b70951aa6b2cbc3db7b2ebe1c0cb10ae2ddc8032fe3dd595dac4986633330f' /usr/bin/certutil |
-            sha256sum --strict -c >/dev/null || { echo BLOCKED_BEFORE_SEND:OS_TOOL_PIN_MISMATCH; exit 2; }
+            [[ "$(/usr/bin/readlink -f -- "$tool")" == "$tool" ]] ||
+              refuse_system_tool "$label" PATH_NOT_CANONICAL 0
+            printf '%s  %s\n' "$pin" "$tool" | /usr/bin/sha256sum --strict -c >/dev/null ||
+              refuse_system_tool "$label" TOOL_PIN_MISMATCH 0
+          }
+          trusted_system_tool FIREFOX /usr/lib/firefox/firefox '1669a42ceedc4bb93dd030cbac17fa58ca22ac028b998f5ab53382120882c73f'
+          trusted_system_tool CERTUTIL /usr/bin/certutil 'b4b70951aa6b2cbc3db7b2ebe1c0cb10ae2ddc8032fe3dd595dac4986633330f'
           install -d -m 0700 "$work/stage" "$work/public"
           # The committed, same-checkout directory is the small private
           # project source capsule. It contains no production data, keys or tokens.

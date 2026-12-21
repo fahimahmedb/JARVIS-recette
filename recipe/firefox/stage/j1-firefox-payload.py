@@ -57,6 +57,9 @@ def _tools(stage,spec,pins):
     need(type(c) is dict and set(c)==_FX_CONFIG and c["schema"]=="JARVIS-M06-ISOLATED-FIREFOX-A-PAYLOAD-CONFIG/1"
          and digest(raw)==pins["driver"] and c["boot_sha256"]==BOOT_SHA
          and c["chat_config_semantics_sha256"]==pins["chat_config_semantics"]
+         and c["firefox_path"]=="/usr/lib/firefox/firefox"
+         and c["geckodriver_path"]=="os-tools/geckodriver"
+         and c["geckodriver_sha256"]=="aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee"
          and all(_hex(c[k]) for k in ("python_elf_sha256","firefox_sha256","geckodriver_sha256","certutil_sha256"))
          and all(type(c[k]) is int and 1024<=c[k]<=65535 for k in ("webdriver_port","marionette_port"))
          and c["webdriver_port"]!=c["marionette_port"], "FIREFOX_PAYLOAD_CONFIG_NOT_APPROVED")
@@ -140,7 +143,7 @@ def start_once():
         write_once(job_dir/"native-launch-plan.json",launch)
         family=GeckoFamilyOwner(state_dir=state,
                firefox_binary=Path(c["firefox_path"]),firefox_binary_sha256=c["firefox_sha256"],
-               gecko_binary=Path(c["geckodriver_path"]),gecko_binary_sha256=c["geckodriver_sha256"],
+               gecko_binary=stage/c["geckodriver_path"],gecko_binary_sha256=c["geckodriver_sha256"],
                firefox_profile=identity.firefox_profile,webdriver_port=c["webdriver_port"],
                marionette_port=c["marionette_port"],isolated_net=os.environ["JARVIS_NETNS_ISOLATED"],
                host_net=os.environ["JARVIS_NETNS_HOST"],

@@ -21,6 +21,13 @@ _PY_PIN="43d757fde2b8cd513eb54f2b4a0a825f37be8e71eaee434c92b85ae2117dc17f"
 _PY_ELF="b2d127e1ab78cb265248593200a0e644b54aed60b0fe03a63c91495822895201"
 _LIB_PIN="af69f42e499abf0917f37ba1be3fc8614c58511eb1e203741dea1a45825859c5"
 _PY_SIZE=108907164
+_GECKO_URL=("https://github.com/mozilla/geckodriver/releases/download/v0.37.1/"
+            "geckodriver-v0.37.1-linux-aarch64.tar.gz")
+_GECKO_ARCHIVE_PIN="8fd90b951422fbad5b56539fb344dff66eb3f986d615d8d6fde9f1f62dad610c"
+_GECKO_ARCHIVE_BYTES=2_215_672
+_GECKO_ELF_PIN="aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee"
+_GECKO_ELF_BYTES=5_689_680
+_RELEASE_BINARIES=frozenset({_PY_URL,_GECKO_URL})
 _NATIVE_LOCK="573f2930eeb7055c604588e11225be9db30b3b596b8369dbf4c83d8e20c5d5df"
 _OPERATOR_LOCK="7871dda456b082cc2c50b031c397e799f41593502b2a67098f10bd6bce4b1c0f"
 _WHEEL_HOST="files.pythonhosted.org"
@@ -53,7 +60,7 @@ class LimitedRedirect(urllib.request.HTTPRedirectHandler):
         self.used=False
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         p=urllib.parse.urlsplit(newurl)
-        need(not self.used and req.full_url==_PY_URL and p.scheme=="https" and
+        need(not self.used and req.full_url in _RELEASE_BINARIES and p.scheme=="https" and
              p.hostname in ("release-assets.githubusercontent.com","objects.githubusercontent.com")
              and p.port is None and p.username is None and p.password is None and not p.fragment,
              "PUBLIC_BINARY_REDIRECT_OUTSIDE_PUBLISHER")
@@ -72,7 +79,7 @@ def pinned_get(url,target,expected_size,expected_sha):
                  and target.stat().st_size==expected_size and hashlib.file_digest(f,"sha256").hexdigest()==expected_sha,
                  "PUBLIC_CACHED_BYTES_NOT_PINNED")
         return
-    need(url==_PY_URL or allowed_public,"PUBLIC_DEPENDENCY_URL_SCOPE")
+    need(url in _RELEASE_BINARIES or allowed_public,"PUBLIC_DEPENDENCY_URL_SCOPE")
     h=hashlib.sha256(); n=0
     req=urllib.request.Request(url,headers={"Accept":"application/octet-stream"})
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),LimitedRedirect())
@@ -94,6 +101,28 @@ def output(p,b,mode=0o600):
     p.parent.mkdir(parents=True,exist_ok=True)
     with os.fdopen(os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,mode),"wb") as f:
         f.write(b)
+
+
+def prep_gecko(work,root):
+    archive=work/"official-geckodriver-0.37.1-arm64.tar.gz"
+    pinned_get(_GECKO_URL,archive,_GECKO_ARCHIVE_BYTES,_GECKO_ARCHIVE_PIN)
+    # Revalidate the actual open descriptor. No extraction paths, symlinks,
+    # owner bits or direct execution from the acquired archive are trusted.
+    with os.fdopen(os.open(archive,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC),"rb") as f:
+        sb=os.fstat(f.fileno())
+        need(stat.S_ISREG(sb.st_mode) and sb.st_size==_GECKO_ARCHIVE_BYTES
+             and hashlib.file_digest(f,"sha256").hexdigest()==_GECKO_ARCHIVE_PIN,
+             "PUBLIC_OFFICIAL_GECKODRIVER_ARCHIVE_PIN")
+        f.seek(0)
+        with tarfile.open(fileobj=f,mode="r:gz") as t:
+            row=t.next()
+            need(row is not None and row.name=="geckodriver" and row.isfile()
+                 and not row.issparse() and row.size==_GECKO_ELF_BYTES,
+                 "PUBLIC_OFFICIAL_GECKODRIVER_ENTRY")
+            binary=t.extractfile(row).read(_GECKO_ELF_BYTES+1)
+            need(t.next() is None and len(binary)==_GECKO_ELF_BYTES
+                 and exact_arm_elf(binary,_GECKO_ELF_PIN),"PUBLIC_OFFICIAL_GECKODRIVER_ELF_PIN")
+    output(root/"os-tools"/"geckodriver",binary,0o700)
 
 
 def prep_python(archive,root):
@@ -151,6 +180,7 @@ def prep(argv=None):
     native=[row for row in available if row[0] in allowed]
     need(len(native)==76 and {n:v for n,v,*_ in native}==allowed,"PUBLIC_NATIVE_WHEELS_STALE")
     op=[(n,q["version"],q["filename"],q["url"],q["bytes"],q["sha256"]) for n,q in sorted(operator.items())]
+    prep_gecko(a.work,a.private_stage_root)
     archive=a.work/"official-python3149-arm64.tar.gz"
     pinned_get(_PY_URL,archive,_PY_SIZE,_PY_PIN)
     exe,lib=prep_python(archive,a.private_stage_root)

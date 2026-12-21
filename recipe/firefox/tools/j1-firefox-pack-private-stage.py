@@ -75,6 +75,7 @@ def build(root,output):
     expected=set(spec._TOP)|{spec._PY,spec._LIB}
     spec.need(expected<=rows.keys() and rows[spec._PY][1:]==[spec._PY_PIN,"0555"]
               and rows[spec._LIB][1:]==[spec._LIB_PIN,"0444"]
+              and rows[spec._GECKO]==[spec._GECKO_BYTES,spec._GECKO_PIN,"0555"]
               and rows["JARVIS-J1-firefox-ack-renderer-dev.tar.gz"][1]==PACKAGE_SHA
               and rows["jarvis-m06-firefox-native-projected-overlay.json"][1]==OVERLAY_SHA,
               "CANDIDATE_KIT_MATERIAL_ABSENT")

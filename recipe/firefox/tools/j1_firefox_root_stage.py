@@ -31,7 +31,10 @@ _PY="cpython/bin/python3.14"
 _LIB="python-lib-only/libpython3.14.so.1.0"
 _PY_PIN="b2d127e1ab78cb265248593200a0e644b54aed60b0fe03a63c91495822895201"
 _LIB_PIN="af69f42e499abf0917f37ba1be3fc8614c58511eb1e203741dea1a45825859c5"
-_TOP={"payload-config.json","approved-l06-input-pins.json","jarvis-m06-firefox-native-projected-overlay.json",
+_GECKO="os-tools/geckodriver"
+_GECKO_PIN="aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee"
+_GECKO_BYTES=5_689_680
+_TOP={_GECKO,"payload-config.json","approved-l06-input-pins.json","jarvis-m06-firefox-native-projected-overlay.json",
       "JARVIS-J1-firefox-ack-renderer-dev.tar.gz",_FX_BOOT,_ENTRY}
 
 
@@ -134,6 +137,8 @@ def extract(asset, expected_bytes, expected_sha, dest):
                 need(sum_bytes<=2_500_000_000,"PRIVATE_STAGE_TOTAL_LIMIT")
                 write(dest/n,raw,int(row[2],8))
                 consumed.add(n)
+            need(declarations[_GECKO]==[_GECKO_BYTES,_GECKO_PIN,"0555"],
+                 "PRIVATE_STAGE_OFFICIAL_GECKODRIVER_PIN")
             need(consumed==declarations.keys() and declarations[_PY][1:]==[_PY_PIN,"0555"]
                  and declarations[_LIB][1:]==[_LIB_PIN,"0444"],
                  "PRIVATE_STAGE_PYTHON_LINEAGE")
