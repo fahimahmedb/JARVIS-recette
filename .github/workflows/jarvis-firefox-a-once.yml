@@ -59,12 +59,12 @@ jobs:
              "$APPROVED_COMMIT" =~ ^[a-f0-9]{40}$ && "$APPROVED_COMMIT" == "$GITHUB_SHA" &&
              "${ImageVersion-}" == '20261213.212.1' ]] ||
             { echo BLOCKED_BEFORE_SEND:UNAPPROVED_PRIVATE_JOB; exit 2; }
-          own_pin='ef275c52e508a908323f99ac0febbf321179c83e124ef7e631430abcbf262cfe'
+          own_pin='87084d2664d0570022207463d012d01516c249a657c3f9e345a7abb349212585'
           BOOTSTRAP_PIN='a9a9ec03df45522395d97fcb1ea239bf33bf9f7cfea5248f1a4f2c82108f03fe'
           PAYLOAD_PIN='f0b0b00c35b67a4f29728373617580c8cbb3a6cfbcceab7456f8e3b2b834684c'
           config_pin='c129a0844bc90999c53a63f24065b732b587d240c8b14c1bc90fe59e7bcf685f'
           prep_pin='3dfd19db0ae3f6c078f0bbab79399bf8367e9033cdbe13bb356dc407039c3b8f'
-          pack_pin='ff3f0aa455924283aed0b56ad2a76d2805c18555062f2fc93ce47abc8a68e5f4'
+          pack_pin='558e269d78370dc9275951a4c3100d7374276c932c6447ea57eee3d7d8854bc8'
           printf '%s  %s\n' "$own_pin" "$root_source" \
              "$prep_pin" "$src/tools/j1-firefox-prepare-public-deps.py" \
              "$pack_pin" "$src/tools/j1-firefox-pack-private-stage.py" \

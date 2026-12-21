@@ -48,6 +48,22 @@ class Rejected(Exception):
     pass
 
 
+_ROOT_STAGE_CODES=frozenset(('APPROVED_WHEEL_INSTALLATION_ABSENT', 'BOOTSTRAP_NOT_APPROVED', 'DISPOSABLE_ARM64_ROOT_INSTALLER_ONLY', 'FIREFOX_SYSTEM_OPERATOR_DID_NOT_PROVE_COMPLETION', 'FIREFOX_SYSTEM_OPERATOR_PROOF_MISSING', 'FIRST_PRIVATE_RECIPE_DISPATCH_ONLY', 'OPERATOR_SOURCE_SCOPE', 'PRIVATE_KIT_PIN_MISMATCH', 'PRIVATE_STAGE_CERTIFI_PUBLIC_CA_PIN', 'PRIVATE_STAGE_DECLARATION_SCOPE', 'PRIVATE_STAGE_INDEX_REQUIRED', 'PRIVATE_STAGE_INPUT_CHANGED', 'PRIVATE_STAGE_MEMBER_PIN', 'PRIVATE_STAGE_MEMBER_SCOPE', 'PRIVATE_STAGE_OFFICIAL_GECKODRIVER_OWNER_MODE', 'PRIVATE_STAGE_OFFICIAL_GECKODRIVER_PIN', 'PRIVATE_STAGE_PYTHON_LINEAGE', 'PRIVATE_STAGE_TOTAL_LIMIT', 'SEALED_KIT_PATH', 'SEALED_KIT_SIZE_OR_TYPE', 'STAGE_PARENT_NOT_APPROVED', 'STAGE_PROGRAM_NOT_APPROVED'))
+_BOOTSTRAP_STATUS_CODES=frozenset(('APPROVED_JOB_DISPATCH_SCOPE', 'APPROVED_JOB_NOT_READONLY', 'APPROVED_JOB_OUTSIDE_STAGE', 'BOOTSTRAP_FileNotFoundError', 'BOOTSTRAP_NotADirectoryError', 'BOOTSTRAP_OSError', 'BOOTSTRAP_PermissionError', 'BOOTSTRAP_TimeoutExpired', 'BOOTSTRAP_UnicodeError', 'BOOTSTRAP_ValueError', 'CANONICAL_OPERATOR_PATH_REQUIRED', 'DISPOSABLE_ARM64_SYSTEM_OPERATOR_REQUIRED', 'EXACT_INPUT_PIN_MISMATCH', 'EXACT_LOCAL_PURGE_UNPROVEN', 'FIREFOX_PAYLOAD_DEADLINE', 'FIREFOX_PAYLOAD_NOT_QUIESCED', 'FIREFOX_PAYLOAD_SERVICE_FAILED', 'FIRST_PRIVATE_RECIPE_DISPATCH_CONTEXT_REQUIRED', 'LOCAL_SYSTEM_MANAGER_FileNotFoundError', 'LOCAL_SYSTEM_MANAGER_NotADirectoryError', 'LOCAL_SYSTEM_MANAGER_OSError', 'LOCAL_SYSTEM_MANAGER_PermissionError', 'LOCAL_SYSTEM_MANAGER_REJECTED', 'LOCAL_SYSTEM_MANAGER_STATE_UNAVAILABLE', 'LOCAL_SYSTEM_MANAGER_TimeoutExpired', 'LOCAL_SYSTEM_MANAGER_UnicodeError', 'LOCAL_SYSTEM_MANAGER_ValueError', 'MISSING_EXACT_MANIFEST_PIN', 'NAMESPACE_HAS_NONLOOPBACK_ROUTE', 'NAMESPACE_NOT_LOOPBACK_ONLY', 'OPERATOR_INTERRUPTED', 'PAYLOAD_ALREADY_STARTED', 'PRIVATE_NAMESPACE_HOLDER_CHANGED', 'PRIVATE_NAMESPACE_HOLDER_EXITED', 'PRIVATE_NAMESPACE_HOLDER_NOT_ACTIVE', 'PRIVATE_NAMESPACE_IS_HOST', 'PRIVATE_RUNTIME_ALREADY_PRESENT', 'PRIVATE_RUNTIME_OWNER_NOT_PROVEN', 'PRIVATE_SOCKET_NOT_ACTIVE', 'PYTHON_LIBRARY_SCOPE_NOT_EXACT', 'PYTHON_RUNTIME_NOT_EXACT_ARM64', 'RECEIPT_NAME_REFUSED', 'RECIPE_ATTESTED_RECEIPT_MISSING', 'ROOT_OWNED_INPUT_REJECTED', 'ROOT_OWNED_OPERATOR_PATH_REQUIRED', 'SEALED_PAYLOAD_RECEIPT_INVALID', 'SEALED_PAYLOAD_RECEIPT_NOT_AVAILABLE', 'SYSTEM_MANAGER_REQUIRED', 'TRANSIENT_UNIT_CGROUP_NOT_EMPTY', 'TRANSIENT_UNIT_NAME_ALREADY_PRESENT', 'TRANSIENT_UNIT_RETIREMENT_NOT_PROVEN', 'UNIT_OWNERSHIP_NOT_EXACT', 'VENV_PYTHON_NOT_EXACT', 'WINDOW_STAGE_OUTSIDE_APPROVED_PARENT'))
+_NATIVE_ENTERED="NATIVE_SUPERVISOR_ENTERED_OUTCOME_UNVERIFIED"
+
+
+def _bootstrap_code(value):
+    # The pinned bootstrap already constrains its systemd logs. Do not copy
+    # either stdout or stderr; only carry its exact one-line reason code.
+    prefix="FIREFOX_RUN_NOT_QUALIFIED:"
+    if type(value) is str and len(value)<=256 and value.startswith(prefix) and value.endswith("\n"):
+        label=value[len(prefix):-1]
+        if label in _BOOTSTRAP_STATUS_CODES:
+            return "SUPERVISOR_"+label
+    return "SUPERVISOR_COMPLETION_NOT_PROVEN"
+
+
 def need(v,code):
     if not v:
         raise Rejected(code)
@@ -172,7 +188,7 @@ def venvs(stage):
              "version = 3.14.9\nexecutable = "+str(stage/_PY)+"\n").encode("ascii"))
 
 
-def run(argv):
+def run(argv, *, phase):
     a=argparse.ArgumentParser()
     a.add_argument("--asset",required=True,type=Path)
     a.add_argument("--asset-size",required=True,type=int)
@@ -187,12 +203,14 @@ def run(argv):
     base_id=digest(canonical([_REPO,opt.approved_commit,int(os.environ["GITHUB_RUN_ID"]),1,opt.asset_sha256]))
     window=base_id[:12]
     stage=_ROOT/("jarvis-recette-stage-"+window)
+    phase[0]="VERIFY_AND_EXTRACT_EXACT_KIT"
     s=_ROOT.lstat()
     need(stat.S_ISDIR(s.st_mode) and s.st_uid==0 and not s.st_mode&0o022,"STAGE_PARENT_NOT_APPROVED")
     stage.mkdir(mode=0o700)
     original=stage.lstat()
     try:
         pins=extract(opt.asset,opt.asset_size,opt.asset_sha256,stage)
+        phase[0]="VERIFY_STAGE_PROGRAM_AND_VENVS"
         need(type(pins) is dict and set(pins)=={"hermes","jarvis","overlay","renderer","chat_config_semantics","fixture","driver"}
              and all(sha(v,40 if k in ("hermes","jarvis") else 64) for k,v in pins.items())
              and digest((stage/"payload-config.json").read_bytes())==pins["driver"]
@@ -200,6 +218,7 @@ def run(argv):
              and digest((stage/_ENTRY).read_bytes())==opt.approved_payload_sha256,
              "STAGE_PROGRAM_NOT_APPROVED")
         venvs(stage)
+        phase[0]="SEAL_STAGE_AND_APPROVED_PLAN"
         scope=digest(canonical([base_id,"private-systemd-generation",pins]))
         plan={"schema":"JARVIS-M06-ISOLATED-FIREFOX-A-GITHUB-JOB/1","repository":_REPO,
               "dispatch":"workflow_dispatch","run_id":int(os.environ["GITHUB_RUN_ID"]),"attempt":1,
@@ -219,8 +238,11 @@ def run(argv):
         cmd=["/usr/bin/python3","-IB",str(stage/_FX_BOOT),"--window",window,"--stage",str(stage),
              "--approved-job",str(path),"--approved-job-sha256",digest(approved),
              "--payload-sha256",opt.approved_payload_sha256,"--verified-asset-sha256",opt.asset_sha256]
-        out=subprocess.run(cmd,env=env,stdin=subprocess.DEVNULL,text=True,stdout=subprocess.PIPE,timeout=225)
-        need(out.returncode==0,"FIREFOX_SYSTEM_OPERATOR_DID_NOT_PROVE_COMPLETION")
+        phase[0]=_NATIVE_ENTERED
+        out=subprocess.run(cmd,env=env,stdin=subprocess.DEVNULL,text=True,
+                           stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=225)
+        if out.returncode!=0:
+            raise Rejected(_bootstrap_code(out.stderr))
         row=json.loads(out.stdout)
         need(type(row) is dict and row.get("scope")=="ONE_FACTUAL_FIREFOX_A_ONLY_NO_B"
              and row.get("exact_unit_runtime_purge") is True
@@ -239,7 +261,24 @@ def run(argv):
 
 if __name__=="__main__":
     os.umask(0o077)
+    phase=["VERIFY_DISPOSABLE_OPERATOR"]
     try:
-        raise SystemExit(run(sys.argv[1:]))
-    except (OSError,ValueError,TypeError,KeyError,tarfile.TarError,Rejected,subprocess.TimeoutExpired):
-        raise SystemExit("FIREFOX_STAGE_OR_OPERATOR_NOT_QUALIFIED") from None
+        raise SystemExit(run(sys.argv[1:],phase=phase))
+    except Rejected as error:
+        allowed=(_ROOT_STAGE_CODES|{"SUPERVISOR_"+code for code in _BOOTSTRAP_STATUS_CODES}
+                 |{"SUPERVISOR_COMPLETION_NOT_PROVEN"})
+        reason=error.args[0] if len(error.args)==1 and error.args[0] in allowed else "OPERATOR_GUARD_REFUSED"
+    except subprocess.TimeoutExpired:
+        reason="NATIVE_SUPERVISOR_DEADLINE_UNVERIFIED"
+    except FileExistsError:
+        reason="OUTPUT_ALREADY_EXISTS_NO_REPLACE"
+    except FileNotFoundError:
+        reason="REQUIRED_PATH_MISSING"
+    except PermissionError:
+        reason="FILESYSTEM_PERMISSION"
+    except OSError:
+        reason="FILESYSTEM_REFUSED"
+    except (ValueError,TypeError,KeyError,tarfile.TarError):
+        reason="DECLARATION_OR_ARCHIVE_INVALID"
+    timing="OUTCOME_UNKNOWN_NO_RESUBMIT" if phase[0]==_NATIVE_ENTERED else "BLOCKED_BEFORE_SEND"
+    raise SystemExit(timing+":FIREFOX_STAGE_OR_OPERATOR_NOT_QUALIFIED:"+phase[0]+":"+reason) from None

@@ -17,6 +17,32 @@ from j1_recipe_common import (BOOT_SHA,HERMES_REF,JARVIS_REF,OVERLAY_SHA,PACKAGE
                               PYTHON_VERSIONS,RENDERER_SHA,INSTALLED_TREES)
 
 
+# The exact universal Prompt Toolkit wheel includes an optional SSH server.
+# This isolated local application never uses it. Its two verified public
+# sources are omitted from the stage, not admitted by the root path policy.
+_PROMPT_TOOLKIT_SSH_PROJECTION={
+    spec._NATIVE+"prompt_toolkit/contrib/ssh/__init__.py":
+        (180,"51c446db0736f0410ab4512e768217cff0c5cd628a4230154afe9c7feb9f3e23"),
+    spec._NATIVE+"prompt_toolkit/contrib/ssh/server.py":
+        (6157,"6ca7ffa7dfd823dbe2aea360c3e4ec04c77d33ebacc71b31a779b7330dd6d35b"),
+}
+_AREA_LABELS={spec._BASE:"PUBLIC_OR_PRIVATE_BASE",
+              spec._NATIVE:"NATIVE_VENV",spec._OPERATOR:"OPERATOR_VENV",
+              "cpython/":"CPYTHON","python-lib-only/":"PYTHON_LIB"}
+_FIXED_CODES=frozenset({
+    "CANDIDATE_KIT_OUTPUT_SCOPE","CANDIDATE_PAYLOAD_CONFIG_NOT_EXACT",
+    "DUPLICATE_STAGED_DISTRIBUTION","STAGED_DISTRIBUTIONS_NOT_EXACT",
+    "CANDIDATE_KIT_DIRECTORY","CANDIDATE_KIT_PATH","CANDIDATE_KIT_FILE",
+    "CANDIDATE_KIT_FILE_CHANGED","CANDIDATE_KIT_MATERIAL_ABSENT",
+    "CANDIDATE_STAGE_SIZE","CANDIDATE_INDEX_SIZE",
+    "CANDIDATE_PROMPT_TOOLKIT_SOURCE_PROJECTION_UNPROVEN",
+}) | {"CANDIDATE_KIT_MEMBER_SCOPE:"+x for x in (*_AREA_LABELS.values(),"STAGE_ROOT")}
+
+
+def _area(name):
+    return next((label for prefix,label in _AREA_LABELS.items() if name.startswith(prefix)),"STAGE_ROOT")
+
+
 def normalized(name):
     import re
     return re.sub(r"[-_.]+","-",name).lower()
@@ -56,6 +82,7 @@ def build(root,output):
     op_wheels.update({'anyio': '4.15.1', 'httpcore': '1.0.9', 'httpx': '0.28.1', 'ruamel-yaml': '0.18.16', 'ruamel-yaml-clib': '0.2.15'})
     check_staged_distributions(o,op_wheels)
     rows={}
+    skipped=set()
     total=0
     for folder,dirs,files in os.walk(root,followlinks=False):
         for d in dirs:
@@ -65,7 +92,16 @@ def build(root,output):
         for f in files:
             p=Path(folder)/f
             n=p.relative_to(root).as_posix()
-            spec.need(spec.scope_name(n) and not n in rows,"CANDIDATE_KIT_MEMBER_SCOPE")
+            if n in _PROMPT_TOOLKIT_SSH_PROJECTION:
+                excluded_info=safe(p,root)
+                with p.open("rb") as excluded:
+                    content_pin=hashlib.file_digest(excluded,"sha256").hexdigest()
+                spec.need(n not in skipped and
+                          (excluded_info.st_size,content_pin)==_PROMPT_TOOLKIT_SSH_PROJECTION[n],
+                          "CANDIDATE_PROMPT_TOOLKIT_SOURCE_PROJECTION_UNPROVEN")
+                skipped.add(n)
+                continue
+            spec.need(spec.scope_name(n) and n not in rows,"CANDIDATE_KIT_MEMBER_SCOPE:"+_area(n))
             info=safe(p,root)
             with p.open("rb") as src:
                 pin=hashlib.file_digest(src,"sha256").hexdigest()
@@ -73,6 +109,8 @@ def build(root,output):
             rows[n]=[info.st_size,pin,mode]
             total+=info.st_size
             spec.need(len(rows)<=55_000 and total<=2_500_000_000,"CANDIDATE_STAGE_SIZE")
+    spec.need(skipped==_PROMPT_TOOLKIT_SSH_PROJECTION.keys(),
+              "CANDIDATE_PROMPT_TOOLKIT_SOURCE_PROJECTION_UNPROVEN")
     expected=set(spec._TOP)|{spec._PY,spec._LIB}
     spec.need(expected<=rows.keys() and rows[spec._PY][1:]==[spec._PY_PIN,"0555"]
               and rows[spec._LIB][1:]==[spec._LIB_PIN,"0444"]
@@ -124,5 +162,20 @@ if __name__=="__main__":
     opt=ap.parse_args()
     try:
         build(opt.root,opt.output)
-    except (OSError,ValueError,TypeError,KeyError,spec.Rejected,tarfile.TarError):
-        raise SystemExit("FIREFOX_PRIVATE_KIT_NOT_READY_OR_INCOMPLETE") from None
+    except spec.Rejected as error:
+        # Fixed guard names and coarse areas only. No raw path, bytes or argv.
+        reason=error.args[0] if len(error.args)==1 and error.args[0] in _FIXED_CODES else "GUARD_REFUSED"
+    except FileExistsError:
+        reason="OUTPUT_ALREADY_EXISTS_NO_REPLACE"
+    except FileNotFoundError:
+        reason="REQUIRED_PATH_MISSING"
+    except PermissionError:
+        reason="FILESYSTEM_PERMISSION"
+    except OSError:
+        reason="FILESYSTEM_REFUSED"
+    except (ValueError,TypeError,KeyError,tarfile.TarError):
+        reason="DECLARATION_OR_ARCHIVE_INVALID"
+    else:
+        reason=None
+    if reason is not None:
+        raise SystemExit("BLOCKED_BEFORE_SEND:FIREFOX_PRIVATE_KIT_NOT_READY_OR_INCOMPLETE:"+reason) from None
