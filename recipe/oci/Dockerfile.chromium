@@ -18,17 +18,17 @@ RUN set -eu; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -rf /var/lib/apt/lists/*; \
     dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >/kit/ubuntu-installed.tsv
-COPY --chown=0:0 preflight.py /kit/preflight.py
-COPY --chown=0:0 pins.json /kit/pins.json
-COPY --chown=0:0 oci_adapter.py /kit/oci_adapter.py
+COPY --chown=0:0 --chmod=0444 preflight.py /kit/preflight.py
+COPY --chown=0:0 --chmod=0444 pins.json /kit/pins.json
+COPY --chown=0:0 --chmod=0444 oci_adapter.py /kit/oci_adapter.py
 RUN --network=none set -eu; \
     printf '%s  %s\n' 573f2930eeb7055c604588e11225be9db30b3b596b8369dbf4c83d8e20c5d5df /kit/pins.json | sha256sum -c; \
     python3 -IB /kit/oci_adapter.py /kit/preflight.py /kit/oci_preflight.py
 # Chromium r1234 only, public asset acquired in the separate prep phase.
-COPY --chown=0:0 chromium-headless-shell-linux-arm64.zip /kit/downloads/chromium-headless-shell-linux-arm64.zip
+COPY --chown=0:0 --chmod=0444 chromium-headless-shell-linux-arm64.zip /kit/downloads/chromium-headless-shell-linux-arm64.zip
 RUN --network=none set -eu; \
     test "$(stat -c '%s' /kit/downloads/chromium-headless-shell-linux-arm64.zip)" = 116380215; \
     printf '%s  %s\n' b03443e1e1a60d06e07b6cdfe650b8c2bfcbb3db497d2b652f73dc6912f4ae15 /kit/downloads/chromium-headless-shell-linux-arm64.zip | sha256sum -c
-COPY --chown=0:0 chromium_smoke.py /kit/chromium_smoke.py
+COPY --chown=0:0 --chmod=0444 chromium_smoke.py /kit/chromium_smoke.py
 USER 20001:20001
 ENTRYPOINT ["/usr/bin/python3","-IB","/kit/chromium_smoke.py"]
