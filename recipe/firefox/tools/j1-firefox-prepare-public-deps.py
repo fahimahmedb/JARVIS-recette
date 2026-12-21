@@ -135,7 +135,11 @@ def prep_python(archive,root):
             name=i.name.removeprefix("./")
             accepted=(name in ("bin/python3.14","lib/libpython3.14.so.1.0")
                       or name.startswith(("lib/python3.14/","include/python3.14/")))
-            if (not accepted or i.isdir() or name.endswith((".pyc",".pyo")) or "__pycache__" in name.split("/")):
+            # Keep the stdlib/ensurepip, not CPython's public test fixtures
+            # or its vendor toolcache site-packages. Locked venvs are below.
+            if (not accepted or i.isdir()
+                    or name.startswith(("lib/python3.14/test/","lib/python3.14/site-packages/"))
+                    or name.endswith((".pyc",".pyo")) or "__pycache__" in name.split("/")):
                 continue
             p=PurePosixPath(name)
             need(not p.is_absolute() and p.as_posix()==name and not any(q in (".","..") for q in p.parts)
@@ -180,6 +184,11 @@ def prep(argv=None):
     native=[row for row in available if row[0] in allowed]
     need(len(native)==76 and {n:v for n,v,*_ in native}==allowed,"PUBLIC_NATIVE_WHEELS_STALE")
     op=[(n,q["version"],q["filename"],q["url"],q["bytes"],q["sha256"]) for n,q in sorted(operator.items())]
+    identity_keys=frozenset(('anyio', 'httpcore', 'httpx', 'ruamel-yaml', 'ruamel-yaml-clib'))
+    identity_rows=[row for row in native if row[0] in identity_keys]
+    need({row[0] for row in identity_rows}==identity_keys and not identity_keys & operator.keys(),
+         "PUBLIC_OPERATOR_NATIVE_IDENTITY_WHEELS_STALE")
+    op.extend(identity_rows)
     prep_gecko(a.work,a.private_stage_root)
     archive=a.work/"official-python3149-arm64.tar.gz"
     pinned_get(_PY_URL,archive,_PY_SIZE,_PY_PIN)

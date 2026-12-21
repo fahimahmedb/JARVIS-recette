@@ -34,7 +34,13 @@ _LIB_PIN="af69f42e499abf0917f37ba1be3fc8614c58511eb1e203741dea1a45825859c5"
 _GECKO="os-tools/geckodriver"
 _GECKO_PIN="aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee"
 _GECKO_BYTES=5_689_680
-_TOP={_GECKO,"payload-config.json","approved-l06-input-pins.json","jarvis-m06-firefox-native-projected-overlay.json",
+# Only actual, separately hashed public Certifi trust bundles. Do not allow
+# general PEMs, CA creation, or new trust on the OS/NSS side.
+_PUBLIC_CERTIFI={
+    _NATIVE+"certifi/cacert.pem":[238_856,"50f79f98dac192b20dbf73f35c56f0b0c557ab267ff5199d1117cc1180b70785","0444"],
+    _OPERATOR+"certifi/cacert.pem":[223_646,"bb92c6ac31c92f4f553bffd6bf093db02c858c23e111b0b4df9bafa3fdbe00d1","0444"],
+}
+_TOP={_GECKO,*_PUBLIC_CERTIFI,"payload-config.json","approved-l06-input-pins.json","jarvis-m06-firefox-native-projected-overlay.json",
       "JARVIS-J1-firefox-ack-renderer-dev.tar.gz",_FX_BOOT,_ENTRY}
 
 
@@ -123,6 +129,8 @@ def extract(asset, expected_bytes, expected_sha, dest):
             need((_TOP|{_PY,_LIB})<=declarations.keys() and all(scope_name(n) for n in declarations)
                  and all(n==_LIB or not n.startswith("python-lib-only/") for n in declarations),
                  "PRIVATE_STAGE_DECLARATION_SCOPE")
+            need(all(declarations[k]==v for k,v in _PUBLIC_CERTIFI.items()),
+                 "PRIVATE_STAGE_CERTIFI_PUBLIC_CA_PIN")
             consumed=set()
             sum_bytes=0
             while (m:=t.next()) is not None:
@@ -139,6 +147,10 @@ def extract(asset, expected_bytes, expected_sha, dest):
                 consumed.add(n)
             need(declarations[_GECKO]==[_GECKO_BYTES,_GECKO_PIN,"0555"],
                  "PRIVATE_STAGE_OFFICIAL_GECKODRIVER_PIN")
+            gecko=(dest/_GECKO).lstat()
+            need(stat.S_ISREG(gecko.st_mode) and
+                 (gecko.st_uid,gecko.st_gid,stat.S_IMODE(gecko.st_mode))==(0,0,0o555),
+                 "PRIVATE_STAGE_OFFICIAL_GECKODRIVER_OWNER_MODE")
             need(consumed==declarations.keys() and declarations[_PY][1:]==[_PY_PIN,"0555"]
                  and declarations[_LIB][1:]==[_LIB_PIN,"0444"],
                  "PRIVATE_STAGE_PYTHON_LINEAGE")

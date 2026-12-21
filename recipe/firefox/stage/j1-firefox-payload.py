@@ -120,7 +120,9 @@ def start_once():
         runtime=state/"runtime"
         materialize(stage/"base-runtime",stage/"JARVIS-J1-firefox-ack-renderer-dev.tar.gz",
                     stage/"jarvis-m06-firefox-native-projected-overlay.json",runtime)
-        sys.path.insert(0,str(runtime/"sources"/"jarvis"))
+        # Register only these verified source trees for the existing native
+        # identity preparer, leaving the sealed operator modules first.
+        sys.path[1:1]=[str(runtime/"sources"/"hermes"),str(runtime/"sources"/"jarvis")]
         fixture=read_file(stage/"approved-l06-input-pins.json",24_000,private=False)
         prepared=prepare_scope(opts.approved_job,opts.approved_job_sha256,expected_asset_sha256=asset_pin,
                      accepted_environment=host_current,fixture_projection=fixture,approved_source_pins=pins,
@@ -170,7 +172,9 @@ def start_once():
             if (not identity_scope(p,j,job_dir)
                     or family.preflight_current(p,j,owner.generation) is not True):
                 return None
-            return identity.test_login(p,j)
+            # Broker deserialization preserves equality, not identity. The
+            # one-shot identity capability is bound to the captured originals.
+            return identity.test_login(plan,job)
         binder=bind_and_enqueue_once(prepared,native_observer=owner,test_login=one_test_login,
                                      approved_firefox_a_factory=factory)
         status=run_prepared_broker_once(prepared,binder)

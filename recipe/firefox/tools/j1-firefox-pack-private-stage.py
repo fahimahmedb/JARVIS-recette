@@ -53,6 +53,7 @@ def build(root,output):
     check_staged_distributions(n,dict((normalized(k),v) for k,v in PYTHON_VERSIONS))
     op_wheels={x:y["version"] for x,y in json.loads(
                    (root.parent/"firefox-operator-arm64-wheels.json").read_bytes())["pins"].items()}
+    op_wheels.update({'anyio': '4.15.1', 'httpcore': '1.0.9', 'httpx': '0.28.1', 'ruamel-yaml': '0.18.16', 'ruamel-yaml-clib': '0.2.15'})
     check_staged_distributions(o,op_wheels)
     rows={}
     total=0
@@ -76,6 +77,7 @@ def build(root,output):
     spec.need(expected<=rows.keys() and rows[spec._PY][1:]==[spec._PY_PIN,"0555"]
               and rows[spec._LIB][1:]==[spec._LIB_PIN,"0444"]
               and rows[spec._GECKO]==[spec._GECKO_BYTES,spec._GECKO_PIN,"0555"]
+              and all(rows[k]==v for k,v in spec._PUBLIC_CERTIFI.items())
               and rows["JARVIS-J1-firefox-ack-renderer-dev.tar.gz"][1]==PACKAGE_SHA
               and rows["jarvis-m06-firefox-native-projected-overlay.json"][1]==OVERLAY_SHA,
               "CANDIDATE_KIT_MATERIAL_ABSENT")
