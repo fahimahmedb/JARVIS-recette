@@ -1,0 +1,49 @@
+name: Vérifier la VM ARM de recette
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: jarvis-recipe-host-preflight
+  cancel-in-progress: false
+jobs:
+  host-preflight:
+    if: github.repository == 'fahimahmedb/JARVIS-recette' && github.event.repository.private == true && github.run_attempt == 1 && github.actor == 'fahimahmedb'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 4
+    steps:
+      - name: Préflight sans envoi et sans secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(id -u)" -ne 0
+          . /etc/os-release
+          test "$ID" = ubuntu && test "$VERSION_ID" = 24.04
+          echo HOST_UBUNTU_2404_ARM64_NONADMIN_OK
+          openssl="$(readlink -f /usr/bin/openssl)"
+          printf 'OPENSSL_OWNER_MODE %s\n' "$(stat -Lc '%u:%a' "$openssl")"
+          openssl_ok=yes
+          for p in / /usr /usr/bin "$openssl"; do
+            printf 'SYSTEM_PATH %s %s\n' "$p" "$(stat -Lc '%u:%a' "$p")"
+            if [[ "$(stat -Lc '%u' "$p")" != 0 || -w "$p" ]]; then openssl_ok=no; fi
+          done
+          echo "OPENSSL_SYSTEM_PATH_TRUSTED=$openssl_ok"
+          root="${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}"
+          py="$root/Python/3.14.11/arm64/bin/python3.14"
+          if [[ -x "$py" ]]; then
+            echo PYTHON_31411_CACHED=yes
+            sha256sum -- "$py" | awk '{print "PYTHON_SHA256=" $1}'
+            for p in "$root" "$(dirname "$py")" "$(readlink -f "$py")"; do
+              writable=no
+              [[ ! -w "$p" ]] || writable=yes
+              printf 'PYTHON_PATH %s %s WRITABLE=%s\n' "$p" "$(stat -Lc '%u:%a' "$p")" "$writable"
+            done
+          else
+            echo PYTHON_31411_CACHED=no
+          fi
+          if command -v docker >/dev/null && timeout 10 docker info >/dev/null 2>&1; then
+            echo OCI_OPERATOR_AVAILABLE=yes
+          else
+            echo OCI_OPERATOR_AVAILABLE=no
+          fi
+          echo NO_SERVICE_NO_SEND
