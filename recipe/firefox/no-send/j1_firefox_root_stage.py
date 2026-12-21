@@ -49,26 +49,59 @@ class Rejected(Exception):
 
 
 _ROOT_STAGE_CODES=frozenset(('APPROVED_WHEEL_INSTALLATION_ABSENT', 'BOOTSTRAP_NOT_APPROVED', 'DISPOSABLE_ARM64_ROOT_INSTALLER_ONLY', 'FIREFOX_SYSTEM_OPERATOR_DID_NOT_PROVE_COMPLETION', 'FIREFOX_SYSTEM_OPERATOR_PROOF_MISSING', 'FIRST_PRIVATE_RECIPE_DISPATCH_ONLY', 'OPERATOR_SOURCE_SCOPE', 'PRIVATE_KIT_PIN_MISMATCH', 'PRIVATE_STAGE_CERTIFI_PUBLIC_CA_PIN', 'PRIVATE_STAGE_DECLARATION_SCOPE', 'PRIVATE_STAGE_INDEX_REQUIRED', 'PRIVATE_STAGE_INPUT_CHANGED', 'PRIVATE_STAGE_MEMBER_PIN', 'PRIVATE_STAGE_MEMBER_SCOPE', 'PRIVATE_STAGE_OFFICIAL_GECKODRIVER_OWNER_MODE', 'PRIVATE_STAGE_OFFICIAL_GECKODRIVER_PIN', 'PRIVATE_STAGE_PYTHON_LINEAGE', 'PRIVATE_STAGE_TOTAL_LIMIT', 'SEALED_KIT_PATH', 'SEALED_KIT_SIZE_OR_TYPE', 'STAGE_PARENT_NOT_APPROVED', 'STAGE_PROGRAM_NOT_APPROVED'))
-_BOOTSTRAP_STATUS_CODES=frozenset(('APPROVED_JOB_DISPATCH_SCOPE', 'APPROVED_JOB_NOT_READONLY', 'APPROVED_JOB_OUTSIDE_STAGE', 'BOOTSTRAP_FileNotFoundError', 'BOOTSTRAP_NotADirectoryError', 'BOOTSTRAP_OSError', 'BOOTSTRAP_PermissionError', 'BOOTSTRAP_TimeoutExpired', 'BOOTSTRAP_UnicodeError', 'BOOTSTRAP_ValueError', 'CANONICAL_OPERATOR_PATH_REQUIRED', 'DISPOSABLE_ARM64_SYSTEM_OPERATOR_REQUIRED', 'EXACT_INPUT_PIN_MISMATCH', 'EXACT_LOCAL_PURGE_UNPROVEN', 'FIREFOX_PAYLOAD_DEADLINE', 'FIREFOX_PAYLOAD_NOT_QUIESCED', 'FIREFOX_PAYLOAD_SERVICE_FAILED', 'FIRST_PRIVATE_RECIPE_DISPATCH_CONTEXT_REQUIRED', 'LOCAL_SYSTEM_MANAGER_FileNotFoundError', 'LOCAL_SYSTEM_MANAGER_NotADirectoryError', 'LOCAL_SYSTEM_MANAGER_OSError', 'LOCAL_SYSTEM_MANAGER_PermissionError', 'LOCAL_SYSTEM_MANAGER_REJECTED', 'LOCAL_SYSTEM_MANAGER_STATE_UNAVAILABLE', 'LOCAL_SYSTEM_MANAGER_TimeoutExpired', 'LOCAL_SYSTEM_MANAGER_UnicodeError', 'LOCAL_SYSTEM_MANAGER_ValueError', 'MISSING_EXACT_MANIFEST_PIN', 'NAMESPACE_HAS_NONLOOPBACK_ROUTE', 'NAMESPACE_NOT_LOOPBACK_ONLY', 'OPERATOR_INTERRUPTED', 'PAYLOAD_ALREADY_STARTED', 'PRIVATE_NAMESPACE_HOLDER_CHANGED', 'PRIVATE_NAMESPACE_HOLDER_EXITED', 'PRIVATE_NAMESPACE_HOLDER_NOT_ACTIVE', 'PRIVATE_NAMESPACE_IS_HOST', 'PRIVATE_RUNTIME_ALREADY_PRESENT', 'PRIVATE_RUNTIME_OWNER_NOT_PROVEN', 'PRIVATE_SOCKET_NOT_ACTIVE', 'PYTHON_LIBRARY_SCOPE_NOT_EXACT', 'PYTHON_RUNTIME_NOT_EXACT_ARM64', 'RECEIPT_NAME_REFUSED', 'RECIPE_ATTESTED_RECEIPT_MISSING', 'ROOT_OWNED_INPUT_REJECTED', 'ROOT_OWNED_OPERATOR_PATH_REQUIRED', 'SEALED_PAYLOAD_RECEIPT_INVALID', 'SEALED_PAYLOAD_RECEIPT_NOT_AVAILABLE', 'SYSTEM_MANAGER_REQUIRED', 'TRANSIENT_UNIT_CGROUP_NOT_EMPTY', 'TRANSIENT_UNIT_NAME_ALREADY_PRESENT', 'TRANSIENT_UNIT_RETIREMENT_NOT_PROVEN', 'UNIT_OWNERSHIP_NOT_EXACT', 'VENV_PYTHON_NOT_EXACT', 'WINDOW_STAGE_OUTSIDE_APPROVED_PARENT'))
+_BOOTSTRAP_STATUS_CODES=frozenset(('APPROVED_JOB_DISPATCH_SCOPE', 'APPROVED_JOB_NOT_READONLY', 'APPROVED_JOB_OUTSIDE_STAGE', 'BOOTSTRAP_FileNotFoundError', 'BOOTSTRAP_NotADirectoryError', 'BOOTSTRAP_OSError', 'BOOTSTRAP_PermissionError', 'BOOTSTRAP_TimeoutExpired', 'BOOTSTRAP_UnicodeError', 'BOOTSTRAP_ValueError', 'CANONICAL_OPERATOR_PATH_REQUIRED', 'DIAGNOSTIC_PHASE_RETIREMENT_UNPROVEN', 'DISPOSABLE_ARM64_SYSTEM_OPERATOR_REQUIRED', 'EXACT_INPUT_PIN_MISMATCH', 'EXACT_LOCAL_PURGE_UNPROVEN', 'FIREFOX_PAYLOAD_DEADLINE', 'FIREFOX_PAYLOAD_NOT_QUIESCED', 'FIREFOX_PAYLOAD_SERVICE_FAILED', 'FIRST_PRIVATE_RECIPE_DISPATCH_CONTEXT_REQUIRED', 'LOCAL_SYSTEM_MANAGER_FileNotFoundError', 'LOCAL_SYSTEM_MANAGER_NotADirectoryError', 'LOCAL_SYSTEM_MANAGER_OSError', 'LOCAL_SYSTEM_MANAGER_PermissionError', 'LOCAL_SYSTEM_MANAGER_REJECTED', 'LOCAL_SYSTEM_MANAGER_STATE_UNAVAILABLE', 'LOCAL_SYSTEM_MANAGER_TimeoutExpired', 'LOCAL_SYSTEM_MANAGER_UnicodeError', 'LOCAL_SYSTEM_MANAGER_ValueError', 'MISSING_EXACT_MANIFEST_PIN', 'NAMESPACE_HAS_NONLOOPBACK_ROUTE', 'NAMESPACE_NOT_LOOPBACK_ONLY', 'OPERATOR_INTERRUPTED', 'PAYLOAD_ALREADY_STARTED', 'PRIVATE_NAMESPACE_HOLDER_CHANGED', 'PRIVATE_NAMESPACE_HOLDER_EXITED', 'PRIVATE_NAMESPACE_HOLDER_NOT_ACTIVE', 'PRIVATE_NAMESPACE_IS_HOST', 'PRIVATE_RUNTIME_ALREADY_PRESENT', 'PRIVATE_RUNTIME_OWNER_NOT_PROVEN', 'PRIVATE_SOCKET_NOT_ACTIVE', 'PYTHON_LIBRARY_SCOPE_NOT_EXACT', 'PYTHON_RUNTIME_NOT_EXACT_ARM64', 'RECEIPT_NAME_REFUSED', 'RECIPE_ATTESTED_RECEIPT_MISSING', 'ROOT_OWNED_INPUT_REJECTED', 'ROOT_OWNED_OPERATOR_PATH_REQUIRED', 'SEALED_PAYLOAD_RECEIPT_INVALID', 'SEALED_PAYLOAD_RECEIPT_NOT_AVAILABLE', 'SYSTEM_MANAGER_REQUIRED', 'TRANSIENT_UNIT_CGROUP_NOT_EMPTY', 'TRANSIENT_UNIT_NAME_ALREADY_PRESENT', 'TRANSIENT_UNIT_RETIREMENT_NOT_PROVEN', 'UNIT_OWNERSHIP_NOT_EXACT', 'VENV_PYTHON_NOT_EXACT', 'WINDOW_STAGE_OUTSIDE_APPROVED_PARENT'))
 _NATIVE_ENTERED="NATIVE_SUPERVISOR_ENTERED_OUTCOME_UNVERIFIED"
 
 
 _NO_SEND_PHASE_CODES=frozenset(('PYTHON_ENTERED', 'TRUSTED_PAYLOAD_IMPORTS', 'APPROVED_NO_SEND_UNIT', 'PRIVATE_HTTPS_SOCKET_ADOPTED', 'APP_SOURCE_AND_RENDERER_VERIFIED', 'FRESH_TEST_IDENTITY_PREPARED', 'EXACT_TEST_CORPUS_PREPARED', 'FIREFOX_SANDBOX_ATTESTED', 'NATIVE_GUARD_AND_PRIVATE_BRIDGE_READY', 'NATIVE_BASIC_SCREEN_CLEARED', 'TRUE_COMPOSER_VISIBLE', 'FIREFOX_AND_NATIVE_RETIRED', 'PHASE_CHANNEL_ABSENT', 'PHASE_CHANNEL_UNVERIFIED', 'PYTHON_ENTRY_NOT_ATTESTED'))
+_EXACT_RETIREMENT="FIREFOX_NO_SUBMIT_RETIREMENT:UNITS_RUNTIME_CONTROLS_RETIRED"
+_SUPERVISOR_WAIT_S=225
+_SUPERVISOR_RETIRE_GRACE_S=115
+
 def _extract_diagnostic_status(value):
     if type(value) is not str or len(value)>512:
-        return ""
+        return "",False
     found=[]
     reasons=[]
+    retirements=0
     for line in value.splitlines():
         if line.startswith("FIREFOX_NO_SUBMIT_PHASE:"):
             k=line.partition(":")[2]
             if k in _NO_SEND_PHASE_CODES:
                 found.append(k)
+        elif line==_EXACT_RETIREMENT:
+            retirements+=1
         elif line.startswith("FIREFOX_RUN_NOT_QUALIFIED:"):
             reasons.append(line)
     if len(found)==1:
         print("FIREFOX_NO_SUBMIT_PHASE:"+found[0],file=sys.stderr)
-    return reasons[0]+"\n" if len(reasons)==1 else ""
+    return (reasons[0]+"\n" if len(reasons)==1 else ""),retirements==1
+
+
+def _bounded_supervisor(cmd,env):
+    # The existing active window and RuntimeMaxSec are unchanged. Extra time
+    # after SIGTERM is exclusively for the sealed operator's bounded finally.
+    process=subprocess.Popen(cmd,env=env,stdin=subprocess.DEVNULL,text=True,
+                             stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    timed_out=False
+    try:
+        try:
+            stdout,stderr=process.communicate(timeout=_SUPERVISOR_WAIT_S)
+        except subprocess.TimeoutExpired:
+            timed_out=True
+            process.terminate()
+            try:
+                stdout,stderr=process.communicate(timeout=_SUPERVISOR_RETIRE_GRACE_S)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+                raise
+        return process.returncode,stdout,stderr,timed_out
+    finally:
+        if process.stdout is not None:
+            process.stdout.close()
+        if process.stderr is not None:
+            process.stderr.close()
 
 
 def _bootstrap_code(value):
@@ -226,6 +259,10 @@ def run(argv, *, phase):
     need(stat.S_ISDIR(s.st_mode) and s.st_uid==0 and not s.st_mode&0o022,"STAGE_PARENT_NOT_APPROVED")
     stage.mkdir(mode=0o700)
     original=stage.lstat()
+    supervisor_may_have_started=False
+    retirement_attested=False
+    runtime=Path("/run")/("jarvis-j1-"+window)
+    controls=_ROOT/("jarvis-j1-"+window+"-controls")
     try:
         pins=extract(opt.asset,opt.asset_size,opt.asset_sha256,stage)
         phase[0]="VERIFY_STAGE_PROGRAM_AND_VENVS"
@@ -257,12 +294,19 @@ def run(argv, *, phase):
              "--approved-job",str(path),"--approved-job-sha256",digest(approved),
              "--payload-sha256",opt.approved_payload_sha256,"--verified-asset-sha256",opt.asset_sha256]
         phase[0]=_NATIVE_ENTERED
-        out=subprocess.run(cmd,env=env,stdin=subprocess.DEVNULL,text=True,
-                           stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=225)
-        known_stderr=_extract_diagnostic_status(out.stderr)
-        if out.returncode!=0:
+        supervisor_may_have_started=True
+        code,stdout,stderr,timed_out=_bounded_supervisor(cmd,env)
+        known_stderr,exact_retirement=_extract_diagnostic_status(stderr)
+        retirement_attested=(code in (0,2) and exact_retirement
+                             and not os.path.lexists(runtime) and not os.path.lexists(controls))
+        if retirement_attested:
+            print(_EXACT_RETIREMENT,file=sys.stderr,flush=True)
+        if timed_out:
+            raise subprocess.TimeoutExpired(cmd,_SUPERVISOR_WAIT_S)
+        if code!=0:
             raise Rejected(_bootstrap_code(known_stderr))
-        row=json.loads(out.stdout)
+        need(retirement_attested,"FIREFOX_SYSTEM_OPERATOR_PROOF_MISSING")
+        row=json.loads(stdout)
         need(type(row) is dict and row.get("scope")=="ONE_PRIVATE_FIREFOX_COMPOSER_NO_SUBMIT"
              and row.get("exact_unit_runtime_purge") is True
              and row.get("state")=="FIREFOX_NATIVE_CHAT_VISIBLE_NO_SUBMIT_AND_RETIREMENT_VERIFIED"
@@ -271,11 +315,15 @@ def run(argv, *, phase):
         return 0
     finally:
         st=stage.lstat()
-        # Remove only this new exact inode and only after the transient state is
-        # gone; an uncertain systemd stop must be visible, not concealed by rm.
-        if (st.st_dev,st.st_ino)==(original.st_dev,original.st_ino) and shutil.rmtree.avoids_symlink_attacks:
-            if not os.path.lexists("/run/jarvis-j1-"+window):
-                shutil.rmtree(stage)
+        # No missing directory, interrupted command or exit code alone is
+        # proof of retirement. Preserve the staged inode if the supervisor
+        # could have acted and its exact bounded witness is missing.
+        if supervisor_may_have_started and not retirement_attested:
+            print("FIREFOX_NO_SUBMIT_RETIREMENT:UNPROVEN_STAGE_RETAINED",file=sys.stderr,flush=True)
+        if ((st.st_dev,st.st_ino)==(original.st_dev,original.st_ino) and shutil.rmtree.avoids_symlink_attacks
+                and (not supervisor_may_have_started or retirement_attested)
+                and not os.path.lexists(runtime) and not os.path.lexists(controls)):
+            shutil.rmtree(stage)
 
 
 if __name__=="__main__":

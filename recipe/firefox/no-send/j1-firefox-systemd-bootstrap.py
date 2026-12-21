@@ -324,12 +324,14 @@ def main():
         need(properties(name)["LoadState"] == "not-found", "TRANSIENT_UNIT_NAME_ALREADY_PRESENT")
     need(not os.path.lexists(runtime), "PRIVATE_RUNTIME_ALREADY_PRESENT")
     control.mkdir(mode=0o700)
+    control_inode=control.lstat()
     receipt_sha = None
     trace=control/"diagnostic-phase"
     trace_inode=None
     created = []
     pidfd = netfd = None
     cleanup_errors = []
+    manager_mutation_in_flight = False
     try:
         fd=os.open(trace,os.O_CREAT|os.O_EXCL|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_WRONLY,0o600)
         try:
@@ -339,6 +341,7 @@ def main():
         hosts = control / "hosts"
         write_exclusive(hosts, ("127.0.0.1 localhost " + origin[8:] + "\n::1 localhost ip6-localhost\n").encode("ascii"))
         created.append(holder)
+        manager_mutation_in_flight = True
         call([SYSTEMD_RUN, "--system", "--unit=" + holder, "--service-type=exec",
               "--description=" + desc[holder], "--property=DynamicUser=yes",
               "--property=PrivateNetwork=yes", "--property=NoNewPrivileges=yes", "--property=CapabilityBoundingSet=",
@@ -346,11 +349,13 @@ def main():
               "--property=ProtectHome=yes", "--property=StandardOutput=null",
               "--property=StandardError=null", f"--property=RuntimeMaxSec={USERNS_MAX_SECONDS}s",
               "/usr/bin/sleep", str(USERNS_MAX_SECONDS + 1)])
+        manager_mutation_in_flight = False
         pidfd, netfd, private_ns, host_ns = observe_held_ns(holder, desc[holder])
         nspath = f"/proc/{os.getpid()}/fd/{netfd}"
         need(not select.select([pidfd], [], [], 0)[0], "PRIVATE_NAMESPACE_HOLDER_EXITED")
         created.extend((unit, sock))
         deadline_ns = time.monotonic_ns() + RECIPE_MAX_SECONDS * 1_000_000_000
+        manager_mutation_in_flight = True
         call([SYSTEMD_RUN, "--system", "--unit=" + base, "--service-type=exec",
               "--description=" + desc[unit],
               "--socket-property=Description=" + desc[sock],
@@ -386,12 +391,15 @@ def main():
               "--setenv=JARVIS_RECIPE_DEADLINE_MONOTONIC_NS=" + str(deadline_ns),
               str(python), "-IB", str(entry), "--approved-job", str(plan_path),
               "--approved-job-sha256", args.approved_job_sha256])
+        manager_mutation_in_flight = False
         observed = same_unit(sock, desc[sock])
         need(observed is not None and observed.get("ActiveState") == "active", "PRIVATE_SOCKET_NOT_ACTIVE")
         need(not select.select([pidfd], [], [], 0)[0], "PRIVATE_NAMESPACE_HOLDER_EXITED")
         prepared = same_unit(unit, desc[unit])
         need(prepared is not None and prepared.get("ActiveState") == "inactive", "PAYLOAD_ALREADY_STARTED")
+        manager_mutation_in_flight = True
         call([SYSTEMCTL, "--system", "start", unit], deadline=18)
+        manager_mutation_in_flight = False
         systemd_service_result(unit, desc[unit], deadline_ns)
         receipt_sha = exact_receipt(runtime, args.receipt_file)
     finally:
@@ -409,6 +417,11 @@ def main():
         if os.path.lexists(runtime):
             cleanup_errors.append("runtime")
         if not cleanup_errors:
+            # Do not let teardown touch a different path after the join.
+            named_control=control.lstat()
+            need(stat.S_ISDIR(named_control.st_mode) and
+                 (named_control.st_dev,named_control.st_ino)==
+                 (control_inode.st_dev,control_inode.st_ino),"DIAGNOSTIC_PHASE_RETIREMENT_UNPROVEN")
             # Scope joined; export a single fixed enum, never channel bytes.
             try:
                 phase=local_phase_head(trace,trace_inode)
@@ -421,7 +434,12 @@ def main():
                 raise Blocked("DIAGNOSTIC_PHASE_RETIREMENT_UNPROVEN") from None
             (control / "hosts").unlink(missing_ok=True)
             control.rmdir()
-        need(not cleanup_errors, "EXACT_LOCAL_PURGE_UNPROVEN")
+        # A systemd mutation whose return was not observed is not evidence
+        # of retirement, even if the currently inspected names are absent.
+        need(not cleanup_errors and not manager_mutation_in_flight
+             and not os.path.lexists(runtime) and not os.path.lexists(control),
+             "EXACT_LOCAL_PURGE_UNPROVEN")
+        print("FIREFOX_NO_SUBMIT_RETIREMENT:UNITS_RUNTIME_CONTROLS_RETIRED",file=sys.stderr,flush=True)
     need(receipt_sha is not None, "RECIPE_ATTESTED_RECEIPT_MISSING")
     print(json.dumps({"state": PAYLOAD_SUCCESS, "scope": PAYLOAD_SCOPE, "exact_unit_runtime_purge": True,
                       "receipt_sha256": receipt_sha}, separators=(",", ":"), sort_keys=True))
