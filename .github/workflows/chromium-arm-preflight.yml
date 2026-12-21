@@ -1,0 +1,53 @@
+name: Vérifier Chromium dans le conteneur ARM
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jarvis-recipe-browser-preflight
+  cancel-in-progress: false
+jobs:
+  browser-preflight:
+    if: github.repository == 'fahimahmedb/JARVIS-recette' && github.event.repository.private == true && github.run_attempt == 1 && github.actor == 'fahimahmedb'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    steps:
+      - name: Lire les seuls fichiers de recette
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Préparer les octets publics épinglés puis isoler Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = aarch64
+          test "$(id -u)" -ne 0
+          context="$(mktemp -d)"
+          tag="jarvis-recipe-chromium:$GITHUB_RUN_ID"
+          cname="jarvis-recipe-chromium-$GITHUB_RUN_ID"
+          cleanup() {
+            docker rm -f "$cname" >/dev/null 2>&1 || true
+            docker image rm "$tag" >/dev/null 2>&1 || true
+            rm -rf -- "$context"
+          }
+          trap cleanup EXIT
+          cp recipe/oci/{Dockerfile.chromium,preflight.py,pins.json,oci_adapter.py,chromium_smoke.py} "$context/"
+          archive=chromium-headless-shell-linux-arm64.zip
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 116380215 --output "$context/$archive" 'https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/chromium/1234/chromium-headless-shell-linux-arm64.zip'
+          test "$(stat -c '%s' "$context/$archive")" = 116380215
+          (cd "$context"; printf '%s  %s\n' b03443e1e1a60d06e07b6cdfe650b8c2bfcbb3db497d2b652f73dc6912f4ae15 "$archive" | sha256sum --strict -c)
+          docker build --platform linux/arm64 --file "$context/Dockerfile.chromium" --tag "$tag" "$context"
+          timeout 65 docker run --rm --name "$cname" \
+            --platform linux/arm64 --network none --ipc private --cgroupns private \
+            --user 20001:20001 --read-only --cap-drop ALL --security-opt no-new-privileges=true \
+            --pids-limit 128 --memory 2g \
+            --tmpfs /work:rw,exec,nosuid,nodev,uid=20001,gid=20001,mode=0700,size=768m \
+            --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=128m \
+            --env OCI_OUTER_NET_NS="$(stat -Lc '%d:%i' /proc/self/ns/net)" \
+            --env OCI_OUTER_MNT_NS="$(stat -Lc '%d:%i' /proc/self/ns/mnt)" \
+            --env OCI_OUTER_PID_NS="$(stat -Lc '%d:%i' /proc/self/ns/pid)" \
+            --env OCI_OUTER_CGROUP_NS="$(stat -Lc '%d:%i' /proc/self/ns/cgroup)" \
+            --env OCI_OUTER_IPC_NS="$(stat -Lc '%d:%i' /proc/self/ns/ipc)" \
+            "$tag"
