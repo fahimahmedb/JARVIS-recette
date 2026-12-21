@@ -1,0 +1,50 @@
+{
+  "schema": "JARVIS-M01-INDEPENDENT-UBUNTU-ARM-BROWSER-PINS/1",
+  "runner": {
+    "label": "ubuntu-24.04-arm",
+    "image_version": "20261213.212.1",
+    "source_tag": "ubuntu24-arm64/20261213.212",
+    "sbom_url": "https://github.com/actions/runner-images/releases/download/ubuntu24-arm64/20261213.212/sbom.ubuntu-24.04-arm.json.zip",
+    "sbom_archive_bytes": 29403149,
+    "sbom_archive_sha256": "5a184af63a54a2fd4d5c843eef39bddae8766846f883d31ce631bf6160d15db4",
+    "sbom_member": "sbom.json",
+    "sbom_member_bytes": 258632407
+  },
+  "compare_only_fail_if_unmatched": true,
+  "files": {
+    "/usr/lib/firefox/firefox": {
+      "version": "162.0",
+      "dpkg_version": "162.0+build1-0ubuntu0.24.04.1~mt1",
+      "sha256": "1669a42ceedc4bb93dd030cbac17fa58ca22ac028b998f5ab53382120882c73f",
+      "source": "installed file in independently published and rehashed image SBOM",
+      "full_elf_not_downloaded": true
+    },
+    "/usr/local/share/gecko_driver/geckodriver": {
+      "version": "0.37.1",
+      "sha256": "aed949129c68c12ff52db53eab4a260bc865b63080c050342fb8dc6dd6e684ee",
+      "bytes": 5689680,
+      "elf": "ELF64 AArch64",
+      "source": "Mozilla published and independently rehashed upstream release artifact, one regular ELF member",
+      "release_asset_id": 483347583,
+      "archive_bytes": 2215672,
+      "archive_sha256": "8fd90b951422fbad5b56539fb344dff66eb3f986d615d8d6fde9f1f62dad610c",
+      "release_url": "https://github.com/mozilla/geckodriver/releases/tag/v0.37.1",
+      "image_sbom_geckodriver_checksum_admissible": false
+    },
+    "/usr/bin/certutil": {
+      "dpkg_version": "2:3.98-1ubuntu0.3",
+      "sha256": "b4b70951aa6b2cbc3db7b2ebe1c0cb10ae2ddc8032fe3dd595dac4986633330f",
+      "bytes": 199296,
+      "elf": "ELF64 AArch64",
+      "source": "file in image SBOM independently matched to signed Canonical package extracted in RAM",
+      "apt_signer_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+      "apt_inrelease_sha256": "41f2e3963bbb449fb1c96156fc68a55bf0a30c6ea3e91dc204a8862755fedae5",
+      "apt_index_sha256": "924c627ec1415980b37c999dd4321247491e2eafbb5c1f516a4c973334721ae2",
+      "package_sha256": "f6f1f244dcf90322f2c8733589c35ee0c66f647ea065b1ac9f5452afe110c4dd",
+      "package_bytes": 597572,
+      "package_url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/n/nss/libnss3-tools_3.98-1ubuntu0.3_arm64.deb"
+    }
+  },
+  "runtime_executed": false,
+  "no_claims_about_sandbox_runtime_or_chat": true
+}

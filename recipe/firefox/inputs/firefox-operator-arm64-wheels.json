@@ -1,0 +1,329 @@
+{
+  "all_wheel_bytes_verified": false,
+  "byte_failures": "failed/unverified in this environment; authenticate exact URL size SHA and package metadata before owner installation",
+  "dependency_gaps": [],
+  "evidence": "PyPI published metadata (all Selenium deps); wheel bytes only where verified=true; no installed runtime",
+  "found": {
+    "attrs": {
+      "error": "URLError"
+    },
+    "certifi": {
+      "error": "URLError"
+    },
+    "cffi": {
+      "python": ">=3.10",
+      "requires_dist": [
+        "pycparser; implementation_name != \"PyPy\""
+      ],
+      "tags": [
+        "cp314-cp314-manylinux2014_aarch64",
+        "cp314-cp314-manylinux_2_17_aarch64"
+      ],
+      "verified": true
+    },
+    "cryptography": {
+      "error": "URLError"
+    },
+    "h11": {
+      "error": "URLError"
+    },
+    "idna": {
+      "error": "URLError"
+    },
+    "outcome": {
+      "error": "URLError"
+    },
+    "pycparser": {
+      "error": "URLError"
+    },
+    "pysocks": {
+      "error": "URLError"
+    },
+    "selenium": {
+      "error": "URLError"
+    },
+    "sniffio": {
+      "error": "URLError"
+    },
+    "sortedcontainers": {
+      "python": null,
+      "requires_dist": [],
+      "tags": [
+        "py2-none-any",
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "trio": {
+      "python": ">=3.10",
+      "requires_dist": [
+        "attrs>=23.2.0",
+        "sortedcontainers",
+        "idna",
+        "outcome",
+        "sniffio>=1.3.0",
+        "cffi>=1.14; os_name == \"nt\" and implementation_name != \"pypy\"",
+        "exceptiongroup; python_version < \"3.11\""
+      ],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "trio-websocket": {
+      "python": ">=3.8",
+      "requires_dist": [
+        "outcome >=1.2.0",
+        "trio >=0.11",
+        "wsproto >=0.14",
+        "exceptiongroup ; python_version < \"3.11\""
+      ],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "typing-extensions": {
+      "python": ">=3.9",
+      "requires_dist": [],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "urllib3": {
+      "python": ">=3.10",
+      "requires_dist": [
+        "brotli>=1.2.0; (platform_python_implementation == 'CPython') and extra == 'brotli'",
+        "brotlicffi>=1.2.1.0; (platform_python_implementation != 'CPython') and extra == 'brotli'",
+        "h2<5,>=4; extra == 'h2'",
+        "pysocks!=1.5.7,<2.0,>=1.5.6; extra == 'socks'",
+        "backports-zstd>=1.0.0; (python_version < '3.14') and extra == 'zstd'"
+      ],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "websocket-client": {
+      "python": ">=3.10",
+      "requires_dist": [
+        "pytest; extra == \"test\"",
+        "websockets; extra == \"test\"",
+        "python-socks; extra == \"optional\"",
+        "wsaccel; extra == \"optional\"",
+        "Sphinx>=6.0; extra == \"docs\"",
+        "sphinx_rtd_theme>=1.1.0; extra == \"docs\"",
+        "myst-parser>=2.0.0; extra == \"docs\""
+      ],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    },
+    "wsproto": {
+      "python": ">=3.10",
+      "requires_dist": [
+        "h11<1,>=0.16.0"
+      ],
+      "tags": [
+        "py3-none-any"
+      ],
+      "verified": true
+    }
+  },
+  "metadata_dependency_gaps": [],
+  "pins": {
+    "attrs": {
+      "bytes": 67548,
+      "filename": "attrs-26.1.0-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+      "version": "26.1.0"
+    },
+    "certifi": {
+      "bytes": 127913,
+      "filename": "certifi-2026.11.20-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+      "version": "2026.11.20"
+    },
+    "cffi": {
+      "bytes": 222328,
+      "filename": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "from_pinned_native_wheelhouse": true,
+      "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+      "url": "https://files.pythonhosted.org/packages/67/b8/b42132ca113dc567d37684437b46ca1dafc885902b02a110a02d5b511857/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "version": "2.1.1"
+    },
+    "cryptography": {
+      "bytes": 4731146,
+      "filename": "cryptography-50.0.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "from_pinned_native_wheelhouse": true,
+      "sha256": "79def8d059362e7831389ed3be0ecdf58a89386e1271e35dd9f5af84e81bffd0",
+      "url": "https://files.pythonhosted.org/packages/d9/69/c9bd862c3bf43d6399c433caf002df16e2dffd4be49bdf515cda38038711/cryptography-50.0.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "version": "50.0.2"
+    },
+    "h11": {
+      "bytes": 37515,
+      "filename": "h11-0.16.0-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+      "version": "0.16.0"
+    },
+    "idna": {
+      "bytes": 70668,
+      "filename": "idna-3.22-py3-none-any.whl",
+      "requires_dist": [
+        "ruff>=0.16.0; extra == \"all\"",
+        "mypy>=1.11.2; extra == \"all\"",
+        "ty>=0.0.37; extra == \"all\"",
+        "pytest>=8.3.2; extra == \"all\"",
+        "hypothesis>=6.141.1; extra == \"all\"",
+        "coverage>=7.10.0; extra == \"all\""
+      ],
+      "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+      "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+      "version": "3.22"
+    },
+    "outcome": {
+      "bytes": 10692,
+      "filename": "outcome-1.3.0.post0-py2.py3-none-any.whl",
+      "requires_dist": [
+        "attrs >=19.2.0"
+      ],
+      "sha256": "e771c5ce06d1415e356078d3bdd68523f284b4ce5419828922b6871e65eda82b",
+      "url": "https://files.pythonhosted.org/packages/55/8b/5ab7257531a5d830fc8000c476e63c935488d74609b50f9384a643ec0a62/outcome-1.3.0.post0-py2.py3-none-any.whl",
+      "version": "1.3.0.post0"
+    },
+    "pycparser": {
+      "bytes": 51178,
+      "filename": "pycparser-3.11-py3-none-any.whl",
+      "from_pinned_native_wheelhouse": true,
+      "sha256": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80",
+      "url": "https://files.pythonhosted.org/packages/90/11/0e6f11117525ff0eec40ebac3d313376f102df93ca44ad9e893ee85e4f89/pycparser-3.11-py3-none-any.whl",
+      "version": "3.11"
+    },
+    "pysocks": {
+      "bytes": 16725,
+      "filename": "PySocks-1.7.1-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "2725bd0a9925919b9b51739eea5f9e2bae91e83288108a9ad338b2e3a4435ee5",
+      "url": "https://files.pythonhosted.org/packages/8d/59/b4572118e098ac8e46e399a1dd0f2d85403ce8bbaad9ec79373ed6badaf9/PySocks-1.7.1-py3-none-any.whl",
+      "version": "1.7.1"
+    },
+    "selenium": {
+      "bytes": 12253209,
+      "filename": "selenium-4.55.0-py3-none-any.whl",
+      "requires_dist": [
+        "certifi>=2026.10.23",
+        "trio<1.0,>=0.31.0",
+        "trio-websocket<1.0,>=0.12.2",
+        "typing_extensions<5.0,>=4.15.0",
+        "urllib3[socks]<3.0,>=2.6.3",
+        "websocket-client<2.0,>=1.8.0"
+      ],
+      "sha256": "3fe8cd8ecf5412335ae3947d01f8dd304a1697871af2f09d0387ea614deb1844",
+      "url": "https://files.pythonhosted.org/packages/0e/b1/690672069f95cc0d3114adc4ee0da87a97a310236f583b7ece3412c61e9e/selenium-4.55.0-py3-none-any.whl",
+      "version": "4.55.0"
+    },
+    "sniffio": {
+      "bytes": 10235,
+      "filename": "sniffio-1.3.1-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+      "url": "https://files.pythonhosted.org/packages/e9/44/75a9c9421471a6c4805dbf2356f7c181a29c1879239abab1ea2cc8f38b40/sniffio-1.3.1-py3-none-any.whl",
+      "version": "1.3.1"
+    },
+    "sortedcontainers": {
+      "bytes": 29575,
+      "filename": "sortedcontainers-2.4.0-py2.py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+      "url": "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+      "version": "2.4.0"
+    },
+    "trio": {
+      "bytes": 513178,
+      "filename": "trio-0.35.0-py3-none-any.whl",
+      "requires_dist": [
+        "attrs>=23.2.0",
+        "sortedcontainers",
+        "idna",
+        "outcome",
+        "sniffio>=1.3.0",
+        "cffi>=1.14; os_name == \"nt\" and implementation_name != \"pypy\"",
+        "exceptiongroup; python_version < \"3.11\""
+      ],
+      "sha256": "9a062a029487c1bdbcc1b2543b729a0bde857ce478b1512c84f391f628e0c5c9",
+      "url": "https://files.pythonhosted.org/packages/0a/c6/77f116686de6b1bb4159ef70d476ef75576ad7819d4eeb783f6efb40f380/trio-0.35.0-py3-none-any.whl",
+      "version": "0.35.0"
+    },
+    "trio-websocket": {
+      "bytes": 21221,
+      "filename": "trio_websocket-0.12.2-py3-none-any.whl",
+      "requires_dist": [
+        "outcome>=1.2.0",
+        "trio>=0.11",
+        "wsproto>=0.14",
+        "exceptiongroup; python_version < \"3.11\""
+      ],
+      "sha256": "df605665f1db533f4a386c94525870851096a223adcb97f72a07e8b4beba45b6",
+      "url": "https://files.pythonhosted.org/packages/c7/19/eb640a397bba49ba49ef9dbe2e7e5c04202ba045b6ce2ec36e9cadc51e04/trio_websocket-0.12.2-py3-none-any.whl",
+      "version": "0.12.2"
+    },
+    "typing-extensions": {
+      "bytes": 45571,
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "requires_dist": [],
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "version": "4.16.0"
+    },
+    "urllib3": {
+      "bytes": 137362,
+      "filename": "urllib3-2.8.1-py3-none-any.whl",
+      "requires_dist": [
+        "brotli>=1.2.0; platform_python_implementation == \"CPython\" and extra == \"brotli\"",
+        "brotlicffi>=1.2.1.0; platform_python_implementation != \"CPython\" and extra == \"brotli\"",
+        "h2<5,>=4; extra == \"h2\"",
+        "pysocks!=1.5.7,<2.0,>=1.5.6; extra == \"socks\"",
+        "backports-zstd>=1.0.0; python_version < \"3.14\" and extra == \"zstd\""
+      ],
+      "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435",
+      "url": "https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl",
+      "version": "2.8.1"
+    },
+    "websocket-client": {
+      "bytes": 95786,
+      "filename": "websocket_client-1.9.2-py3-none-any.whl",
+      "requires_dist": [
+        "pytest; extra == \"test\"",
+        "websockets; extra == \"test\"",
+        "python-socks; extra == \"optional\"",
+        "wsaccel; extra == \"optional\"",
+        "Sphinx>=6.0; extra == \"docs\"",
+        "sphinx_rtd_theme>=1.1.0; extra == \"docs\"",
+        "myst-parser>=2.0.0; extra == \"docs\""
+      ],
+      "sha256": "e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce",
+      "url": "https://files.pythonhosted.org/packages/d5/d2/cc4dc1271e464942db7ee278baae2daa99ee77cb2af744025c04da585a3e/websocket_client-1.9.2-py3-none-any.whl",
+      "version": "1.9.2"
+    },
+    "wsproto": {
+      "bytes": 24405,
+      "filename": "wsproto-1.3.2-py3-none-any.whl",
+      "requires_dist": [
+        "h11<1,>=0.16.0"
+      ],
+      "sha256": "61eea322cdf56e8cc904bd3ad7573359a242ba65688716b0710a5eb12beab584",
+      "url": "https://files.pythonhosted.org/packages/a4/f5/10b68b7b1544245097b2a1b8238f66f2fc6dcaeb24ba5d917f52bd2eed4f/wsproto-1.3.2-py3-none-any.whl",
+      "version": "1.3.2"
+    }
+  },
+  "schema": "JARVIS-M06-FIREFOX-OPERATOR-CP314-ARM64-WHEELS/1",
+  "scope": "Separate Selenium and approval venv only; never install in native 76-wheel venv"
+}

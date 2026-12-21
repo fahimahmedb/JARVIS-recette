@@ -1,0 +1,9 @@
+# JARVIS-recette : Firefox ARM64, un seul envoi fictif
+
+Le fichier `.github/workflows/jarvis-firefox-a-once.yml` n'a qu'un déclencheur : `workflow_dispatch` avec autorisation explicite, désactivée par défaut. Un commit ne lance rien. Ne publier que dans le dépôt privé `fahimahmedb/JARVIS-recette` après accord ; ne pas déclencher avant confirmation du commit, du quota sans dépassement et de l'opérateur privé de cette VM jetable. Les trois variables d’autorisation sont inchangées.
+
+Le checkout privé contient le renderer original sous 22 fragments binaires. Avant la préparation publique, le job exige leurs noms, tailles et SHA‑256 exacts, vérifie la capsule source inchangée et reconstitue exactement l'archive renderer déjà scellée (21 991 549 octets, SHA‑256 `96f38486e0fd6590b342947232f665faec895675fe3e2e1f016119224d3806bf`). Ce transport ne change ni le renderer, ni son moteur, ni l’isolation. Pas de Library, Release privée ou second dépôt privé. La préparation acquiert uniquement les dépendances publiques approuvées par leurs empreintes. L'essai lui-même s'exécute sans réseau externe, sur boucles locales et avec TLS et sandbox Firefox maintenus.
+
+Le label `ubuntu-24.04-arm` est flottant. Ce lot n'admet que le build `20261213.212.1` et les trois exécutables root-owned dont les empreintes figurent dans `recipe/firefox/stage/payload-config.json`. Si le build diffère ou n'est pas annoncé, la première étape ferme le job avant checkout, préparation publique et tout envoi. Un binaire modifié produit également un refus avant préparation ; pas de ré-épinglage automatique, d'installation APT ou de repli.
+
+Le seul jalon observable est l'ACK réel de l'admission originale A retrouvé sous le contrôle du même registre natif après extinction de son Firefox. Ni lecture B, ni second appareil, ni C1, ni production. Ce paquet a été validé statiquement ; aucun job n'a été exécuté.

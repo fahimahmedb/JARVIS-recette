@@ -1,0 +1,100 @@
+{
+  "schema": "JARVIS-M03-J1-EXACT-APPROVED-L06-INPUTS/1",
+  "scopeOnly": "Exact corpus input projection, no receipt, no result, no authorization.",
+  "basis": {
+    "commit": "08f6084c76c850e5b5ac51eb7944b4ba33822401",
+    "mode": "contradiction",
+    "builderBlob": "575aa8107650532cc14f9034e666da11a51bfc5d",
+    "sourceMaterialBlob": "08d4d144413b67f1d6eec91aaa34a758a3ae9b41",
+    "fixtureTermsBlob": "75b1fecb1e20b46b85bfaf222d54205dd1b0e4bd",
+    "ownerScenarioBlob": "e3b357eef8d361cc05aeb782828be13de5767cc0"
+  },
+  "project": "jarvis-j1-factual",
+  "request": {
+    "commit": "58410c055e0432d40f6f85b081948800067c124e",
+    "files": [
+      {
+        "blob_oid": "1e0d98b7e470a7913527a55b3fcb9448a62c85f8",
+        "path": "MANDAT.md",
+        "sha256": "9018b92cfa604400130bd8da9f1dc6817a6fac3ef48b904ef85fd504f81ba6c0",
+        "terms": [
+          "qualification",
+          "outils"
+        ]
+      },
+      {
+        "blob_oid": "0ff4965183afc2ca2d2cb5211e5497af3f2d1856",
+        "path": "ROADMAP.md",
+        "sha256": "8b8d2fe711f61a34eee9264a8778330fd576a2fe6acafc92b84b63a02476d0c5",
+        "terms": [
+          "L06",
+          "qualification"
+        ]
+      },
+      {
+        "blob_oid": "f42bc3a3cb4d5f1493bafd4fe24a5100fa568b5f",
+        "path": "ETAT.md",
+        "sha256": "0812d7d36abc2deb6234c98e2d43e2f06f8dd37e6ed5e46d6fd527e2f40935cf",
+        "terms": [
+          "L06",
+          "qualification"
+        ]
+      },
+      {
+        "blob_oid": "2e5ec8892da794bb149b22618406407683284c1a",
+        "path": "docs/oracle/reuse/CAPABILITES.md",
+        "sha256": "bcd7924283dc8c6ac9d2f010728556a7840151d7b861c7b3f1ff6525410ad849",
+        "terms": [
+          "qualification",
+          "outils"
+        ]
+      },
+      {
+        "blob_oid": "14f1996b77b5bad8718eb6a8fd0a5026b6ca10cc",
+        "path": "docs/lot-06/03_SFD.md",
+        "sha256": "64c010cfe43466b8252b3d8cc7acc06330c3f52c23d225f632b40fd212440401",
+        "terms": [
+          "L06A",
+          "L06B",
+          "ToolBroker",
+          "task.verify"
+        ]
+      },
+      {
+        "blob_oid": "3be0ac63ba01e705a18cd8172add369105d9a5b4",
+        "path": "evidence/lot-06/DELIVERY.md",
+        "sha256": "ca57db1c6a25e5fa7865e25ea4f27c9bc603bc99601a0c3fa15df3a8dd20d3a4",
+        "terms": [
+          "L06A",
+          "L06B",
+          "qualification L11"
+        ]
+      },
+      {
+        "blob_oid": "28452f5be3f28dc07ae9c6f82a270748905bab8f",
+        "path": "evidence/lot-06/tests-focused.log",
+        "sha256": "a984391b181fbb4abac7001e4cc21bc22b662eb8696d551a0d6e25092199b193",
+        "terms": [
+          "test_grants_and_schema",
+          "test_syntax_does_not_execute",
+          "Ran 5 tests",
+          "OK"
+        ]
+      }
+    ],
+    "owner": "fixture-owner",
+    "recipient": "fixture-recipient",
+    "repository": "fixture/l06-advice",
+    "task_id": "de98182df817c532d0b40fe51f59a2342ee7e62a68451ec056ef7aa60da2385c"
+  },
+  "request_sha256": "849475104a7a4d6dbcca6f2c0defe27b4ac0a0269eb8efcff1589c9ee20e2f8a",
+  "sizes": [
+    9306,
+    9702,
+    661023,
+    13688,
+    1219,
+    559,
+    565
+  ]
+}
