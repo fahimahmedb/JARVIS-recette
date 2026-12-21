@@ -1,0 +1,56 @@
+name: Vérifier les imports Python dans le conteneur ARM
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jarvis-recipe-python-import-preflight
+  cancel-in-progress: false
+jobs:
+  python-import-preflight:
+    if: github.repository == 'fahimahmedb/JARVIS-recette' && github.event.repository.private == true && github.run_attempt == 1 && github.actor == 'fahimahmedb'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Lire les seuls fichiers de recette
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Vérifier les paquets épinglés puis importer sans réseau
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(uname -m)" = aarch64
+          test "$(id -u)" -ne 0
+          context="$(mktemp -d)"
+          tag="jarvis-recipe-python:$GITHUB_RUN_ID"
+          cname="jarvis-recipe-python-$GITHUB_RUN_ID"
+          cleanup() {
+            docker rm -f "$cname" >/dev/null 2>&1 || true
+            docker image rm "$tag" >/dev/null 2>&1 || true
+            rm -rf -- "$context"
+          }
+          trap cleanup EXIT
+          cp recipe/oci/{Dockerfile.imports,preflight.py,pins.json,oci_adapter.py,imports_overlay.py} "$context/"
+          cd "$context"
+          printf '%s  %s\n' ea0961c73625028e21e733f6e36c8e5ff684c3991740743cb28e7b7aef609c04 imports_overlay.py | sha256sum --strict -c
+          printf '%s  %s\n' a8111caa963a56f98baad3676013f9a23d8fd4a72f4d98fd398dbdd128183ac2 oci_adapter.py | sha256sum --strict -c
+          /usr/bin/python3 -IB oci_adapter.py preflight.py oci_preflight.py
+          /usr/bin/python3 -IB imports_overlay.py oci_preflight.py oci_python_imports_only.py
+          printf '%s  %s\n' 359bf302d48bdfe5acc7708a2adce483be61ebfa5f51130d72962170ef07eea2 oci_python_imports_only.py | sha256sum --strict -c
+          timeout 160 /usr/bin/python3 -IB oci_python_imports_only.py acquire --manifest pins.json --manifest-pin 573f2930eeb7055c604588e11225be9db30b3b596b8369dbf4c83d8e20c5d5df --downloads downloads
+          docker build --platform linux/arm64 --file Dockerfile.imports --tag "$tag" .
+          timeout 260 docker run --rm --name "$cname" \
+            --platform linux/arm64 --network none --ipc private --cgroupns private \
+            --user 20001:20001 --read-only --cap-drop ALL --security-opt no-new-privileges=true \
+            --pids-limit 128 --memory 2g \
+            --tmpfs /work:rw,exec,nosuid,nodev,uid=20001,gid=20001,mode=0700,size=1500m \
+            --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=128m \
+            --env OCI_OUTER_NET_NS="$(stat -Lc '%d:%i' /proc/self/ns/net)" \
+            --env OCI_OUTER_MNT_NS="$(stat -Lc '%d:%i' /proc/self/ns/mnt)" \
+            --env OCI_OUTER_PID_NS="$(stat -Lc '%d:%i' /proc/self/ns/pid)" \
+            --env OCI_OUTER_CGROUP_NS="$(stat -Lc '%d:%i' /proc/self/ns/cgroup)" \
+            --env OCI_OUTER_IPC_NS="$(stat -Lc '%d:%i' /proc/self/ns/ipc)" \
+            "$tag" --host-net "$(stat -Lc '%d:%i' /proc/self/ns/net)" --host-mount "$(stat -Lc '%d:%i' /proc/self/ns/mnt)"
