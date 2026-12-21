@@ -63,7 +63,7 @@ jobs:
           BOOTSTRAP_PIN='a9a9ec03df45522395d97fcb1ea239bf33bf9f7cfea5248f1a4f2c82108f03fe'
           PAYLOAD_PIN='f0b0b00c35b67a4f29728373617580c8cbb3a6cfbcceab7456f8e3b2b834684c'
           config_pin='c129a0844bc90999c53a63f24065b732b587d240c8b14c1bc90fe59e7bcf685f'
-          prep_pin='3dfd19db0ae3f6c078f0bbab79399bf8367e9033cdbe13bb356dc407039c3b8f'
+          prep_pin='772f55f314f0e4f2a8a94e79fd4320ae7e01608faaa56aab7442290652013802'
           pack_pin='558e269d78370dc9275951a4c3100d7374276c932c6447ea57eee3d7d8854bc8'
           printf '%s  %s\n' "$own_pin" "$root_source" \
              "$prep_pin" "$src/tools/j1-firefox-prepare-public-deps.py" \

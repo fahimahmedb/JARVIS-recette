@@ -1,5 +1,6 @@
 """Prepare pinned public Linux ARM64 Python/wheels, without starting an app."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -125,12 +126,26 @@ def prep_gecko(work,root):
     output(root/"os-tools"/"geckodriver",binary,0o700)
 
 
+@contextmanager
+def exact_python_archive(path):
+    identity=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_size,s.st_ctime_ns,s.st_mtime_ns)
+    with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC),"rb") as f:
+        sb=os.fstat(f.fileno())
+        need(stat.S_ISREG(sb.st_mode) and not sb.st_mode&0o022 and sb.st_size==_PY_SIZE
+             and hashlib.file_digest(f,"sha256").hexdigest()==_PY_PIN,
+             "PUBLIC_PYTHON_ARCHIVE_PROJECTION_PIN")
+        f.seek(0)
+        yield f
+        need(identity(sb)==identity(os.fstat(f.fileno()))==identity(path.lstat()),
+             "PUBLIC_PYTHON_ARCHIVE_CHANGED_DURING_PROJECTION")
+
+
 def prep_python(archive,root):
     base=root/"cpython"; lib_only=root/"python-lib-only"
     need(not os.path.lexists(base) and not os.path.lexists(lib_only),"FRESH_PRIVATE_PYTHON_REQUIRED")
     base.mkdir(mode=0o700); lib_only.mkdir(mode=0o700)
     found=set()
-    with tarfile.open(archive,"r:gz") as t:
+    with exact_python_archive(archive) as f, tarfile.open(fileobj=f,mode="r:gz") as t:
         for i in t:
             name=i.name.removeprefix("./")
             accepted=(name in ("bin/python3.14","lib/libpython3.14.so.1.0")
@@ -192,7 +207,11 @@ def prep(argv=None):
     prep_gecko(a.work,a.private_stage_root)
     archive=a.work/"official-python3149-arm64.tar.gz"
     pinned_get(_PY_URL,archive,_PY_SIZE,_PY_PIN)
-    exe,lib=prep_python(archive,a.private_stage_root)
+    # All executed Python/wheels provisioning uses this transient copy, which
+    # is outside the package root. ensurepip's child does not inherit -B.
+    transient=a.work/"python-install-runtime"
+    transient.mkdir(mode=0o700)
+    exe,lib=prep_python(archive,transient)
     wheel_root=a.work/"wheelhouse"
     wheel_root.mkdir(mode=0o700)
     for name in ("native","operator"):
@@ -215,8 +234,12 @@ def prep(argv=None):
         need(s.returncode==0,"PINNED_PYTHON_OR_WHEEL_INSTALLATION_REFUSED")
     run([str(exe),"-IB","-c","import sys,sysconfig; assert sys.version_info[:3]==(3,14,9) and sysconfig.get_config_var('SOABI').startswith('cpython-314-aarch64-')"],25)
     installer=a.work/"install-tool"
-    run([str(exe),"-IB","-m","venv","--without-pip",str(installer)],60)
+    run([str(exe),"-IB","-m","venv","--symlinks","--without-pip",str(installer)],60)
     tool=installer/"bin"/"python"
+    cfg=(installer/"pyvenv.cfg").read_text(encoding="utf-8").splitlines()
+    need(tool.is_symlink() and tool.resolve(strict=True)==exe and
+         [line for line in cfg if line.startswith("home = ")]==["home = "+str(exe.parent)],
+         "INSTALL_VENV_NOT_BOUND_TO_TRANSIENT_PYTHON")
     run([str(tool),"-IB","-m","ensurepip","--upgrade"],40)
     for name in ("native","operator"):
         target=a.private_stage_root/(name+"-venv")/"lib"/"python3.14"/"site-packages"
@@ -225,6 +248,10 @@ def prep(argv=None):
         run([str(tool),"-IB","-m","pip","--isolated","--disable-pip-version-check","--no-color","install",
             "--require-hashes","--only-binary=:all:","--no-deps","--no-index","--no-compile",
             "--find-links",str(loc),"--target",str(target),"-r",str(loc/"locked.txt")],140)
+    # Produce a new untouched projection of the same official bytes only
+    # after all installations. Neither this interpreter nor its directories
+    # have been used by venv, ensurepip or pip, and no link is copied.
+    prep_python(archive,a.private_stage_root)
     print("PINNED_ARM64_PUBLIC_DEPENDENCIES_PREPARED_NO_APP")
 
 
