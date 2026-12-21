@@ -1,0 +1,177 @@
+# Recette J1 A-only, uniquement par déclenchement privé explicite. Aucun push/cron.
+name: Diagnostic du vrai chat Firefox privé, envoi interdit
+on:
+  workflow_dispatch:
+    inputs:
+      autorise_diagnostic_sans_envoi:
+        type: boolean
+        default: false
+        required: true
+permissions: {}
+concurrency:
+  group: jarvis-firefox-a-only
+  cancel-in-progress: false
+
+jobs:
+  firefox-private-chat-no-submit:
+    # Flags refer to separately checked authority; they are not billing controls.
+    if: >-
+      ${{ github.repository == 'fahimahmedb/JARVIS-recette' &&
+          github.event.repository.private == true &&
+          github.actor == 'fahimahmedb' && github.run_attempt == 1 &&
+          github.ref_name == github.event.repository.default_branch &&
+          github.sha == vars.J1_FIREFOX_NO_SEND_APPROVED_COMMIT &&
+          vars.J1_FIREFOX_ONCE_NO_OVERAGE_VERIFIED == 'yes' &&
+          vars.J1_FIREFOX_ONCE_INCLUDED_HEADROOM_VERIFIED == 'yes' &&
+          github.ref == 'refs/heads/Claude' &&
+          inputs.autorise_diagnostic_sans_envoi == true }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 14
+    permissions:
+      contents: read
+    steps:
+      - name: Refuser toute dérive de l'image Ubuntu ARM64 attendue
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          [[ "${ImageVersion-}" == '20261213.212.1' &&
+             "${RUNNER_ENVIRONMENT-}" == github-hosted &&
+             "$(uname -s)" == Linux && "$(uname -m)" == aarch64 ]] &&
+          grep -qx 'ID=ubuntu' /etc/os-release && grep -qx 'VERSION_ID="24.04"' /etc/os-release ||
+            { echo BLOCKED_BEFORE_SEND:UNAPPROVED_RUNNER_IMAGE; exit 2; }
+      - name: Lire les sources épinglées du même dépôt privé
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Assembler le kit depuis ce checkout privé, puis observer le chat sans envoi
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          APPROVED_COMMIT: ${{ vars.J1_FIREFOX_NO_SEND_APPROVED_COMMIT }}
+        run: |
+          umask 077
+          src="$GITHUB_WORKSPACE/recipe/firefox"
+          no_send="$src/no-send"
+          root_source="$no_send/j1_firefox_root_stage.py"
+          [[ "$(id -u)" -ne 0 && "$(uname -m)" == aarch64 && "${RUNNER_ENVIRONMENT-}" == github-hosted &&
+             "${GITHUB_EVENT_NAME-}" == workflow_dispatch && "${GITHUB_RUN_ATTEMPT-}" == 1 &&
+             "$APPROVED_COMMIT" =~ ^[a-f0-9]{40}$ && "$APPROVED_COMMIT" == "$GITHUB_SHA" &&
+             "${ImageVersion-}" == '20261213.212.1' ]] ||
+            { echo BLOCKED_BEFORE_SEND:UNAPPROVED_PRIVATE_JOB; exit 2; }
+          own_pin='2ff400a442cc9d999bf51f6a5e1fd35bdcd077f139f56a9ce4d3512fea46688b'
+          BOOTSTRAP_PIN='e2ba629f7229e71c77ebf258b4e2521664c2688cef0038c0fceabd24265e54b6'
+          PAYLOAD_PIN='997531a53f0f817bc54b6b477120ff12ac10dfdc5d30708015a8ca30cd5be7d6'
+          config_pin='c129a0844bc90999c53a63f24065b732b587d240c8b14c1bc90fe59e7bcf685f'
+          prep_pin='772f55f314f0e4f2a8a94e79fd4320ae7e01608faaa56aab7442290652013802'
+          pack_pin='558e269d78370dc9275951a4c3100d7374276c932c6447ea57eee3d7d8854bc8'
+          printf '%s  %s\n' "$own_pin" "$root_source" \
+             "$prep_pin" "$src/tools/j1-firefox-prepare-public-deps.py" \
+             "$pack_pin" "$src/tools/j1-firefox-pack-private-stage.py" \
+             "$config_pin" "$src/stage/payload-config.json" \
+             "$BOOTSTRAP_PIN" "$no_send/j1-firefox-systemd-bootstrap.py" \
+             "$PAYLOAD_PIN" "$no_send/j1-firefox-payload.py" |
+            sha256sum --strict -c >/dev/null || { echo BLOCKED_BEFORE_SEND:CHECKOUT_PIN_MISMATCH; exit 2; }
+          work="$(mktemp -d "$RUNNER_TEMP/j1-firefox-once.XXXXXXXX")"
+          op_dir=
+          cleanup() {
+            if [[ "$op_dir" =~ ^/var/lib/jarvis-recipe-bootstrap\.[a-zA-Z0-9]+$ ]]; then
+              sudo -n -- /usr/bin/rm -f -- "$op_dir/j1-firefox-root-stage.py"
+              sudo -n -- /usr/bin/rmdir -- "$op_dir"
+            fi
+            if [[ "$work" =~ ^"$RUNNER_TEMP"/j1-firefox-once\.[a-zA-Z0-9]+$ && ! -L "$work" ]]; then
+              /usr/bin/rm -rf -- "$work"
+            fi
+          }
+          trap cleanup EXIT
+          unset GITHUB_TOKEN RECIPE_PRIVATE_READ_TOKEN JARVIS_RELEASE_READ_TOKEN
+          # Preserve the stock Firefox AppArmor path and the stock NSS tool.
+          # GeckoDriver is instead the one vendor-pinned ELF sealed by root;
+          # no file from /usr/local/share/gecko_driver is opened or executed.
+          refuse_system_tool() {
+            printf 'BLOCKED_BEFORE_SEND:%s:%s:%s\n' "$1" "$2" "$3"
+            exit 2
+          }
+          trusted_system_tool() {
+            local label="$1" tool="$2" pin="$3" parent owner mode level=0
+            [[ -f "$tool" && -x "$tool" ]] ||
+              refuse_system_tool "$label" TOOL_MISSING_OR_NOT_EXECUTABLE 0
+            parent="$tool"
+            while :; do
+              [[ ! -L "$parent" ]] ||
+                refuse_system_tool "$label" PATH_SYMLINK "$level"
+              owner="$(/usr/bin/stat -Lc '%u' -- "$parent")" ||
+                refuse_system_tool "$label" PATH_UNREADABLE "$level"
+              [[ "$owner" == 0 ]] ||
+                refuse_system_tool "$label" PATH_OWNER_NOT_ROOT "$level"
+              mode="$(/usr/bin/stat -Lc '%a' -- "$parent")" ||
+                refuse_system_tool "$label" PATH_MODE_UNKNOWN "$level"
+              [[ "$mode" =~ ^[0-7]{3,4}$ ]] ||
+                refuse_system_tool "$label" PATH_MODE_UNKNOWN "$level"
+              [[ ! -w "$parent" ]] && (( (8#$mode & 8#022) == 0 )) ||
+                refuse_system_tool "$label" PATH_WRITABLE "$level"
+              [[ "$parent" == / ]] && break
+              parent="$(/usr/bin/dirname -- "$parent")"
+              level=$((level+1))
+            done
+            [[ "$(/usr/bin/readlink -f -- "$tool")" == "$tool" ]] ||
+              refuse_system_tool "$label" PATH_NOT_CANONICAL 0
+            printf '%s  %s\n' "$pin" "$tool" | /usr/bin/sha256sum --strict -c >/dev/null ||
+              refuse_system_tool "$label" TOOL_PIN_MISMATCH 0
+          }
+          trusted_system_tool FIREFOX /usr/lib/firefox/firefox '1669a42ceedc4bb93dd030cbac17fa58ca22ac028b998f5ab53382120882c73f'
+          trusted_system_tool CERTUTIL /usr/bin/certutil 'b4b70951aa6b2cbc3db7b2ebe1c0cb10ae2ddc8032fe3dd595dac4986633330f'
+          install -d -m 0700 "$work/stage" "$work/public"
+          # The committed, same-checkout directory is the small private
+          # project source capsule. It contains no production data, keys or tokens.
+          cp -a -- "$src/stage/." "$work/stage/"
+          # cp -a copies the checkout directory mode onto the destination.
+          [[ -d "$work/stage" && ! -L "$work/stage" ]] &&
+            /usr/bin/chmod 0700 -- "$work/stage" ||
+              { echo BLOCKED_BEFORE_SEND:RENDERER_STAGE_MODE_UNAVAILABLE; exit 2; }
+          # Override only these independently approved diagnostic source files in work/stage.
+          printf '%s  %s\n' '997531a53f0f817bc54b6b477120ff12ac10dfdc5d30708015a8ca30cd5be7d6' "$no_send/j1-firefox-payload.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/j1-firefox-payload.py" "$work/stage/j1-firefox-payload.py"
+          printf '%s  %s\n' 'e2ba629f7229e71c77ebf258b4e2521664c2688cef0038c0fceabd24265e54b6' "$no_send/j1-firefox-systemd-bootstrap.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/j1-firefox-systemd-bootstrap.py" "$work/stage/j1-firefox-systemd-bootstrap.py"
+          printf '%s  %s\n' '7bbf4d4c52484ec161478fe265e07de3b0a82fbb7de6d676d35e08f52920da51' "$no_send/j1_recipe_launch.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/j1_recipe_launch.py" "$work/stage/j1_recipe_launch.py"
+          printf '%s  %s\n' '11b5f3e044b9111e986b805f284bcd8cc2f70dac808da0f03607e31290022552' "$no_send/recipe_disposable_native_owner.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_disposable_native_owner.py" "$work/stage/recipe_disposable_native_owner.py"
+          printf '%s  %s\n' '9a80d7873320313f9b4d91f60b4962cc5ef44d5cfd2f07d47b330c0adf4207d8' "$no_send/recipe_ephemeral_broker.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_ephemeral_broker.py" "$work/stage/recipe_ephemeral_broker.py"
+          printf '%s  %s\n' 'c284f297c5506a6c368fd2a6431b2e21f7613fe9ddc71d0fe4f6913d047c4cdb' "$no_send/recipe_j1_diagnostic_auth_only.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_j1_diagnostic_auth_only.py" "$work/stage/recipe_j1_diagnostic_auth_only.py"
+          printf '%s  %s\n' 'a09e2e747b3bb533211320c1203f7894f83a8e081a3d7ec6c6b0676c1b563a5a' "$no_send/recipe_j1_diagnostic_dom.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_j1_diagnostic_dom.py" "$work/stage/recipe_j1_diagnostic_dom.py"
+          printf '%s  %s\n' 'f31de41b58039ab6f3d2cae547923be4a4730622212f96f09c8c49d153774f54' "$no_send/recipe_j1_diagnostic_phase.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_j1_diagnostic_phase.py" "$work/stage/recipe_j1_diagnostic_phase.py"
+          printf '%s  %s\n' 'c2fbf860f1aa973672f1a3bd8bb73f7f3959b51ee4fa9643347e80e2102d5517' "$no_send/recipe_j1_diagnostic_rpc_only.py" | /usr/bin/sha256sum --strict -c >/dev/null
+          /usr/bin/install -m 0600 -- "$no_send/recipe_j1_diagnostic_rpc_only.py" "$work/stage/recipe_j1_diagnostic_rpc_only.py"
+          printf '%s  %s\n' 'bc52316dc815279755b85d40d2f7872cf649e58d2cfe74a45419a460d8f02fa3' "$src/tools/j1-firefox-assemble-renderer-fragments.py" |
+            sha256sum --strict -c >/dev/null || { echo BLOCKED_BEFORE_SEND:RENDERER_REASSEMBLER_CHANGED; exit 2; }
+          /usr/bin/python3 -IB "$src/tools/j1-firefox-assemble-renderer-fragments.py" --inputs "$src/inputs" \
+             --out "$work/stage/JARVIS-J1-firefox-ack-renderer-dev.tar.gz"
+          cp -- "$src/inputs/firefox-operator-arm64-wheels.json" "$work/"
+          /usr/bin/python3 -IB "$src/tools/j1-firefox-build-base-from-checkout.py" --public-archive "$work/public/hermes.tar.gz" \
+             --private-delta "$src/inputs/JARVIS-J1-private-source-delta.tar.gz" --out "$work/stage/base-runtime"
+          PYTHONPATH= /usr/bin/python3 -IB "$src/tools/j1-firefox-prepare-public-deps.py" --private-stage-root "$work/stage" \
+             --native-lock "$src/inputs/native-linux-arm64-wheels.json" --operator-lock "$work/firefox-operator-arm64-wheels.json" --work "$work/public"
+          /usr/bin/python3 -IB "$src/tools/j1-firefox-pack-private-stage.py" --root "$work/stage" --output "$work/kit" >/dev/null
+          ASSET_PIN="$(sha256sum -- "$work/kit" | cut -d ' ' -f1)"
+          ASSET_BYTES="$(stat -c '%s' "$work/kit")"
+          # The approved manual dispatch is the only permission for this
+          # GitHub VM systemd operator. No personal token or prod secret enters it.
+          op_dir="$(sudo -n -- /usr/bin/mktemp -d /var/lib/jarvis-recipe-bootstrap.XXXXXXXX)"
+          [[ "$op_dir" =~ ^/var/lib/jarvis-recipe-bootstrap\.[a-zA-Z0-9]+$ ]] ||
+            { echo BLOCKED_BEFORE_SEND:OPERATOR_PATH_MISMATCH; exit 2; }
+          root_op="$op_dir/j1-firefox-root-stage.py"
+          sudo -n -- /usr/bin/install -o root -g root -m 0444 -- "$root_source" "$root_op"
+          printf '%s  %s\n' "$own_pin" "$root_op" | sudo -n -- /usr/bin/sha256sum --strict -c >/dev/null
+          sudo -n -- /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 GITHUB_ACTIONS="$GITHUB_ACTIONS" \
+             RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" RUNNER_OS="$RUNNER_OS" RUNNER_ARCH="$RUNNER_ARCH" \
+             GITHUB_REPOSITORY="$GITHUB_REPOSITORY" GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" GITHUB_ACTOR="$GITHUB_ACTOR" \
+             GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" GITHUB_REF="$GITHUB_REF" GITHUB_SHA="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" \
+             /usr/bin/python3 -IB "$root_op" --asset "$work/kit" --asset-size "$ASSET_BYTES" --asset-sha256 "$ASSET_PIN" \
+             --approved-commit "$APPROVED_COMMIT" --approved-bootstrap-sha256 "$BOOTSTRAP_PIN" --approved-payload-sha256 "$PAYLOAD_PIN" </dev/null
