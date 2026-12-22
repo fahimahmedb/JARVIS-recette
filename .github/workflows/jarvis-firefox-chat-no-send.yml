@@ -154,7 +154,10 @@ jobs:
           /usr/bin/python3 -IB "$src/tools/j1-firefox-assemble-renderer-fragments.py" --inputs "$src/inputs" \
              --out "$work/stage/JARVIS-J1-firefox-ack-renderer-dev.tar.gz"
           cp -- "$src/inputs/firefox-operator-arm64-wheels.json" "$work/"
-          /usr/bin/python3 -IB "$src/tools/j1-firefox-build-base-from-checkout.py" --public-archive "$work/public/hermes.tar.gz" \
+          base_no_send_pin='adca014a14eb2aa443da52b1507b81fbf91c70c083bf8b24e48fb22c834c58b7'
+          printf '%s  %s\n' "$base_no_send_pin" "$no_send/j1-firefox-build-base-no-send.py" | \
+            /usr/bin/sha256sum --strict -c >/dev/null || { echo BLOCKED_BEFORE_SEND:PRIVATE_BASE_ADAPTER_PIN; exit 2; }
+          /usr/bin/python3 -IB "$no_send/j1-firefox-build-base-no-send.py" --public-archive "$work/public/hermes.tar.gz" \
              --private-delta "$src/inputs/JARVIS-J1-private-source-delta.tar.gz" --out "$work/stage/base-runtime"
           PYTHONPATH= /usr/bin/python3 -IB "$src/tools/j1-firefox-prepare-public-deps.py" --private-stage-root "$work/stage" \
              --native-lock "$src/inputs/native-linux-arm64-wheels.json" --operator-lock "$work/firefox-operator-arm64-wheels.json" --work "$work/public"
