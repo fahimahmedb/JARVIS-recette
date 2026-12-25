@@ -1,0 +1,21 @@
+{
+  "id": "B93-M06-QUALIFICATION-RECEIPT-RECONCILIATION",
+  "role": "M06/Recette",
+  "title": "Independently validate supplied planned-case to actual model-run receipt and independent oracle reference",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "3737d62567483167",
+  "maturity": "Construit",
+  "target_functions": [
+    "F15",
+    "F25",
+    "F26",
+    "F30"
+  ],
+  "qualification_tier": "PAID_PRO",
+  "rounds": 1,
+  "cycle": 12,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "12:JARVIS-recette:B93-M06-QUALIFICATION-RECEIPT-RECONCILIATION"
+}\n
