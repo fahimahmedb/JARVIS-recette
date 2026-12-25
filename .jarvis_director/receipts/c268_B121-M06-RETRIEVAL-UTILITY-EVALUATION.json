@@ -1,0 +1,21 @@
+{
+  "id": "B121-M06-RETRIEVAL-UTILITY-EVALUATION",
+  "role": "M06/Recette",
+  "title": "B121-M06-RETRIEVAL-UTILITY-EVALUATION",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "33f50c805c567426",
+  "maturity": "Construit",
+  "target_functions": [
+    "F16",
+    "F17",
+    "F23",
+    "F30"
+  ],
+  "qualification_tier": "PAID_PRO",
+  "rounds": 1,
+  "cycle": 268,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "268:JARVIS-recette:B121-M06-RETRIEVAL-UTILITY-EVALUATION"
+}
