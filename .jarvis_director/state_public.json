@@ -1,8 +1,8 @@
 {
   "run_id": "jarvis_20261225_130536",
   "qualification_tier": "PAID_PRO",
-  "cycle": 268,
-  "effective_spent_usd": 172.201711,
+  "cycle": 1008,
+  "effective_spent_usd": 208.174776,
   "functions_maturity": {
     "F03": "Construit",
     "F10": "Construit",
@@ -20,7 +20,7 @@
     "F24": "Construit",
     "F12": "Construit"
   },
-  "qualified_count": 12,
+  "qualified_count": 13,
   "qualification_scope": "ISOLATED_CANDIDATE",
   "distance_to_supra_objective": "M02 61ce3728c3 et M03 527c1885ed sont qualifiés séparément mais pas encore intégrés. Ce cycle récupère les finitions M05 et les candidats M04/M01/M06, puis exige leurs preuves ciblées. La qualification inter-modules, Safari/iPhone réel, Firefox F24 natif et le smoke Oracle/Qwen restent à démontrer."
 }
