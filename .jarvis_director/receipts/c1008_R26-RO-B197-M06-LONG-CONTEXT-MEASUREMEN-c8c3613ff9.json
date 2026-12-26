@@ -1,0 +1,21 @@
+{
+  "id": "R26-RO-B197-M06-LONG-CONTEXT-MEASUREMEN-c8c3613ff9",
+  "role": "M06/Recette",
+  "title": "[RECOVERY_RECIPE_ONLY] B197-M06-LONG-CONTEXT-MEASUREMENT-ACCEPTANCE",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "88c3654035f9ad65",
+  "maturity": "Construit",
+  "target_functions": [
+    "F12",
+    "F16",
+    "F29",
+    "F30"
+  ],
+  "qualification_tier": "PAID_PRO",
+  "rounds": 1,
+  "cycle": 1008,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "1008:JARVIS-recette:R26-RO-B197-M06-LONG-CONTEXT-MEASUREMEN-c8c3613ff9"
+}
