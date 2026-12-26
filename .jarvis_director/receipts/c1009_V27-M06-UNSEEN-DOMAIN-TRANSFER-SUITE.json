@@ -1,0 +1,18 @@
+{
+  "id": "V27-M06-UNSEEN-DOMAIN-TRANSFER-SUITE",
+  "role": "M06/Recette",
+  "title": "[V27] Oracle transfert domaine inedit I7/R8 et non-regression sur corpus separe",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "8e3b0057572a9d000f2fc8327cc5d419269d78eb",
+  "verify_proof_sha": "c4e3509e7aa55a82",
+  "maturity": "Construit",
+  "target_functions": [
+    "F29"
+  ],
+  "qualification_tier": "FREE_ONLY",
+  "rounds": 1,
+  "cycle": 1009,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "1009:JARVIS-recette:V27-M06-UNSEEN-DOMAIN-TRANSFER-SUITE"
+}

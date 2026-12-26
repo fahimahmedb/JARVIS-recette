@@ -1,0 +1,21 @@
+{
+  "id": "B115-M06-SELECTIVE-ANSWER-EVALUATION-preflight1",
+  "role": "M06/Recette",
+  "title": "B115-M06-SELECTIVE-ANSWER-EVALUATION",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "2fd9a9de005da3d6",
+  "maturity": "Construit",
+  "target_functions": [
+    "F03",
+    "F05",
+    "F29",
+    "F30"
+  ],
+  "qualification_tier": "PAID_PRO",
+  "rounds": 1,
+  "cycle": 14,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "14:JARVIS-recette:B115-M06-SELECTIVE-ANSWER-EVALUATION-preflight1"
+}\n

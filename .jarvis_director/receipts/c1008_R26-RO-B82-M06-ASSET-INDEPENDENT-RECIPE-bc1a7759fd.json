@@ -1,0 +1,22 @@
+{
+  "id": "R26-RO-B82-M06-ASSET-INDEPENDENT-RECIPE-bc1a7759fd",
+  "role": "M06/Recette",
+  "title": "[RECOVERY_RECIPE_ONLY] Independent deterministic fixture recipe using synthetic documents and media metadata; frozen oracle source linkage, partial extraction, revoked scope and unsupported modality",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "b7ed5ada1aab6c7a",
+  "maturity": "Construit",
+  "target_functions": [
+    "F09",
+    "F10",
+    "F11",
+    "F15",
+    "F23"
+  ],
+  "qualification_tier": "PAID_PRO",
+  "rounds": 1,
+  "cycle": 1008,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "1008:JARVIS-recette:R26-RO-B82-M06-ASSET-INDEPENDENT-RECIPE-bc1a7759fd"
+}

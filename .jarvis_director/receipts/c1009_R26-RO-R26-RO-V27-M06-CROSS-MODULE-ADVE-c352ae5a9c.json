@@ -1,0 +1,20 @@
+{
+  "id": "R26-RO-R26-RO-V27-M06-CROSS-MODULE-ADVE-c352ae5a9c",
+  "role": "M06/Recette",
+  "title": "[RECOVERY_RECIPE_ONLY] [RECOVERY_RECIPE_ONLY] [V27] Suite recette adversariale inter-modules (spoof projet, replay SHA, faux recu)",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "8e3b0057572a9d000f2fc8327cc5d419269d78eb",
+  "verify_proof_sha": "3b4c230aa2985320",
+  "maturity": "Construit",
+  "target_functions": [
+    "F02",
+    "F03",
+    "F23"
+  ],
+  "qualification_tier": "FREE_ONLY",
+  "rounds": 1,
+  "cycle": 1009,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "1009:JARVIS-recette:R26-RO-R26-RO-V27-M06-CROSS-MODULE-ADVE-c352ae5a9c"
+}
