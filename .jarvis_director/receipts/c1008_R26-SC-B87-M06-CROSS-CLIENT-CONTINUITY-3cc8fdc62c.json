@@ -1,0 +1,22 @@
+{
+  "id": "R26-SC-B87-M06-CROSS-CLIENT-CONTINUITY-3cc8fdc62c",
+  "role": "M06/Recette",
+  "title": "[RECOVERY_SCOPE_REPAIR] Independent fixture recipe cross-client readback of authorized complete mission with attached evidence and Atelier status after process restart/rights change",
+  "verdict": "QUALIFIED",
+  "target_repo": "JARVIS-recette",
+  "base_sha": "f828e52d07d083bbd8ca9479cc34516cb68b5ab8",
+  "verify_proof_sha": "8c66136b397dd745",
+  "maturity": "Construit",
+  "target_functions": [
+    "F02",
+    "F16",
+    "F20",
+    "F21",
+    "F23"
+  ],
+  "qualification_tier": "FREE_ONLY",
+  "rounds": 1,
+  "cycle": 1008,
+  "qualification_scope": "ISOLATED_CANDIDATE",
+  "ticket": "1008:JARVIS-recette:R26-SC-B87-M06-CROSS-CLIENT-CONTINUITY-3cc8fdc62c"
+}
